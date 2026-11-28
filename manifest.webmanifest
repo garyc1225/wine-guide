@@ -1,0 +1,16 @@
+{
+  "name": "Gary's Wine Field Guide",
+  "short_name": "Wine Guide",
+  "id": "./",
+  "description": "Old World red wines at a glance: style map, radar, aromas, colour and region profiles.",
+  "start_url": "./#/reds",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F1E7",
+  "theme_color": "#F6F1E7",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

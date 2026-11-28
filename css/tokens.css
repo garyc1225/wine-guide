@@ -1,0 +1,27 @@
+/* Ivory Broadsheet tokens. Dark mode follows the phone's setting. */
+:root {
+  --paper: #F6F1E7; --paper-2: #EFE8DB; --ink: #1F1B18; --ink-2: #4A433D; --ink-3: #6E655B;
+  --rule: #CFC6B8; --rule-soft: #E2DACD; --accent: #7A1F2B; --accent-ink: #F6F1E7;
+  --ghost: #CFC6B8; --swatch-bg: #FFFFFF;
+  --c-barolo: #8C3B3B; --c-barbaresco: #B08850; --c-burgundy: #B5677A;
+  --c-north-rhone: #5A4F7C; --c-south-rhone: #C27C3E; --c-bordeaux: #4E3242;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "PingFang TC", "Noto Serif TC", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang TC", "Noto Sans TC", sans-serif;
+
+  --fs-kicker: 0.6875rem; --fs-small: 0.8125rem; --fs-body: 1rem; --fs-lead: 1.0625rem;
+  --fs-h2: clamp(1.625rem, 6vw, 2.25rem); --fs-h1: clamp(2rem, 8vw, 2.75rem);
+  --track: 0.16em;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --measure: 900px; --tap: 44px; --tabbar-h: 60px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #17130F; --paper-2: #211B16; --ink: #EDE6DA; --ink-2: #C9BFB1; --ink-3: #978C7F;
+    --rule: #3A322A; --rule-soft: #2A231D; --accent: #C9A46A; --accent-ink: #17130F;
+    --ghost: #3A322A; --swatch-bg: #F4EFE7;
+    --c-barolo: #D07A72; --c-barbaresco: #D9B27A; --c-burgundy: #E5A0B0;
+    --c-north-rhone: #A99BDA; --c-south-rhone: #E8A266; --c-bordeaux: #B88AA3;
+  }
+}

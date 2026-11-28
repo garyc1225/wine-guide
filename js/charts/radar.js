@@ -1,0 +1,149 @@
+import { svg, html, clear } from "../svg.js";
+import { radarPoint, polygonPoints } from "../geom.js";
+import { compareRadar, summarize, pickPair } from "../summary.js";
+import { mark, dataTable } from "./marks.js";
+import { diffStrip } from "./diffstrip.js";
+import { withFocusKept } from "../ui/keepfocus.js";
+
+const S = 300, C = 150, R = 100;
+
+export function renderRadar(container, data, { i18n, focus, onSelect }) {
+  const root = html("div", { class: "chart radar" });
+  container.append(root);
+  const byId = Object.fromEntries(data.regions.map((r) => [r.id, r]));
+  const ids = data.regions.map((r) => r.id);
+  const axes = data.radarAxes;
+  const axisLabel = (id) => i18n.t(axes.find((a) => a.id === id).label);
+  const shortAxisLabel = (id) => i18n.t(axes.find((a) => a.id === id).short);
+  let local = ["barolo", "burgundy"];
+  let showTable = false;
+
+  function select(name, value) {
+    return html("label", {}, [
+      html("span", { class: "visually-hidden", text: i18n.ui(name === "a" ? "radar.pickA" : "radar.pickB") }),
+      html("select", { class: "select", name, "data-key": `pick:${name}`, onchange: (e) => choose(name, e.target.value) },
+        data.regions.map((r) => html("option", { value: r.id, selected: r.id === value, text: r.name }))),
+    ].filter(Boolean));
+  }
+
+  function choose(name, value) {
+    const f = focus.get();
+    const i = name === "a" ? 0 : 1;
+    // Special case: one region F focused, user sets picker B to F → swap
+    if (f.length === 1 && i === 1 && value === f[0]) {
+      const other = pickPair(f, local, ids)[1];
+      local = [f[0], other];
+      focus.set([other]);
+      return;
+    }
+    const pair = pickPair(f, local, ids);
+    if (pair[1 - i] === value) pair[1 - i] = pair[i];
+    pair[i] = value;
+    if (f.length >= 2) focus.set([...pair, ...f.slice(2).filter((id) => !pair.includes(id))]);
+    else if (f.length === 1 && i === 0) { local = [pair[1], pair[0]]; focus.set([value]); }
+    else { local = f.length === 1 ? [pair[1], pair[0]] : pair; draw(); }
+  }
+
+  function draw() {
+    withFocusKept(root, () => {
+      const f = focus.get();
+      const [aId, bId] = pickPair(f, local, ids);
+      const a = byId[aId], b = byId[bId];
+      const n = axes.length;
+      const rows = compareRadar(a.radar, b.radar, axes.map((x) => x.id));
+      const labels = Object.fromEntries(axes.map((x) => [x.id, x.label]));
+
+      // Vertex marks: only render one mark per axis when A and B have the same value
+      const marks = [];
+      for (let i = 0; i < a.radar.length; i++) {
+        const v = a.radar[i];
+        const p = radarPoint({ i, n, value: v, max: 5, r: R, cx: C, cy: C });
+        const shared = b.radar[i] === v;
+        marks.push(mark({
+          regionId: a.id,
+          x: p.x,
+          y: p.y,
+          hitR: 16,
+          focusable: false,
+          a11yHidden: true,
+          key: `vtx:${a.id}:${axes[i].id}`,
+          label: shared ? `${a.name}, ${b.name} · ${axisLabel(axes[i].id)} ${v}` : `${a.name} · ${axisLabel(axes[i].id)} ${v}`,
+          onActivate: () => onSelect(a.id, { en: `${axes[i].label.en}: ${v} / 5`, zh: `${axes[i].label.zh}：${v} / 5` }),
+          children: [svg("circle", { class: "vtx vtx-a", cx: p.x, cy: p.y, r: 3,
+            style: `--c: var(--c-${a.id})` })],
+        }));
+        // Only add B's mark if the value differs
+        if (!shared) {
+          const pB = radarPoint({ i, n, value: b.radar[i], max: 5, r: R, cx: C, cy: C });
+          marks.push(mark({
+            regionId: b.id,
+            x: pB.x,
+            y: pB.y,
+            hitR: 16,
+            focusable: false,
+            a11yHidden: true,
+            key: `vtx:${b.id}:${axes[i].id}`,
+            label: `${b.name} · ${axisLabel(axes[i].id)} ${b.radar[i]}`,
+            onActivate: () => onSelect(b.id, { en: `${axes[i].label.en}: ${b.radar[i]} / 5`, zh: `${axes[i].label.zh}：${b.radar[i]} / 5` }),
+            children: [svg("circle", { class: "vtx vtx-b", cx: pB.x, cy: pB.y, r: 3,
+              style: `--c: var(--c-${b.id})` })],
+          }));
+        }
+      }
+
+      const chart = svg("svg", { class: "radar-plot", viewBox: "-40 0 380 300", role: "group", "aria-label": `${a.name} ${i18n.ui("radar.vs")} ${b.name}` }, [
+        ...[1, 2, 3, 4, 5].map((k) => svg("polygon", { class: "grid-soft", points: polygonPoints({ values: Array(n).fill(k), max: 5, r: R, cx: C, cy: C }) })),
+        ...axes.map((ax, i) => {
+          const end = radarPoint({ i, n, value: 5, max: 5, r: R, cx: C, cy: C });
+          const lab = radarPoint({ i, n, value: 6.1, max: 5, r: R, cx: C, cy: C });
+          const anchor = Math.abs(lab.x - C) < 4 ? "middle" : lab.x > C ? "start" : "end";
+          return svg("g", {}, [
+            svg("line", { class: "grid-soft", x1: C, y1: C, x2: end.x, y2: end.y }),
+            svg("text", { class: "axis-lbl", x: lab.x, y: lab.y + 3, "text-anchor": anchor, text: shortAxisLabel(ax.id) }),
+          ].filter(Boolean));
+        }),
+        svg("polygon", { class: "shape shape-a", points: polygonPoints({ values: a.radar, max: 5, r: R, cx: C, cy: C }), style: `--c: var(--c-${a.id})` }),
+        svg("polygon", { class: "shape shape-b", points: polygonPoints({ values: b.radar, max: 5, r: R, cx: C, cy: C }), style: `--c: var(--c-${b.id})` }),
+        ...marks,
+      ].filter(Boolean));
+
+      const firstTwo = f.length >= 3 ? html("p", { class: "radar-firsttwo", text: i18n.ui("radar.firstTwo").replace("{n}", String(f.length)) }) : null;
+
+      clear(root).append(...[
+        html("p", { class: "radar-title" }, [
+          html("span", { class: "who-a", style: `color: var(--c-${a.id})`, text: a.name }),
+          ` ${i18n.ui("radar.vs")} `,
+          html("span", { class: "who-b", style: `color: var(--c-${b.id})`, text: b.name }),
+        ].filter(Boolean)),
+        firstTwo,
+        html("div", { class: "pair-pick" }, [
+          select("a", a.id),
+          html("span", { text: i18n.ui("radar.vs") }),
+          select("b", b.id)
+        ].filter(Boolean)),
+        html("div", { class: "chips presets", role: "group", "aria-label": i18n.ui("radar.presets") },
+          data.radarPresets.map(([p, q]) => {
+            const isActive = f.length >= 2 && ((f[0] === p && f[1] === q) || (f[0] === q && f[1] === p));
+            return html("button", {
+              type: "button",
+              class: "chip",
+              "data-key": `preset:${p}-${q}`,
+              "aria-pressed": String(isActive),
+              onclick: () => focus.set(isActive ? f.slice(2) : [p, q]),
+              text: `${byId[p].name} × ${byId[q].name}`
+            });
+          })),
+        html("div", { class: "radar-grid" }, [
+          chart,
+          diffStrip({ rows, a, b, axisLabel, i18n, showTable, onToggleTable: () => { showTable = !showTable; draw(); } }),
+        ].filter(Boolean)),
+        html("p", { class: "callout radar-summary", text: summarize(rows, { a: a.name, b: b.name, labels, lang: i18n.getLang() }) }),
+        showTable ? null : dataTable(document, `${a.name} ${i18n.ui("radar.vs")} ${b.name}`, ["", a.name, b.name],
+          axes.map((ax, i) => [axisLabel(ax.id), a.radar[i], b.radar[i]]))
+      ].filter(Boolean));
+    });
+  }
+
+  draw();
+  return { update: draw };
+}
