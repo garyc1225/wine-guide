@@ -2,8 +2,8 @@
 // Publishing a site update requires bumping VERSION. Each version is cached atomically;
 // the browser picks up the new version when activation completes. Users see the update
 // after their next page reload (triggered by the controllerchange event in app.js).
-const VERSION = "wfg-v1";
-// assets-hash: 98fd7707bb4e
+const VERSION = "wfg-v2";
+// assets-hash: 539a3bd06dc9
 const ASSETS = [
   "index.html",
   "manifest.webmanifest",

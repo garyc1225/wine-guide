@@ -3,8 +3,10 @@
   --paper: #F6F1E7; --paper-2: #EFE8DB; --ink: #1F1B18; --ink-2: #4A433D; --ink-3: #6E655B;
   --rule: #CFC6B8; --rule-soft: #E2DACD; --accent: #7A1F2B; --accent-ink: #F6F1E7;
   --ghost: #CFC6B8; --swatch-bg: #FFFFFF;
-  --c-barolo: #8C3B3B; --c-barbaresco: #B08850; --c-burgundy: #B5677A;
-  --c-north-rhone: #5A4F7C; --c-south-rhone: #C27C3E; --c-bordeaux: #4E3242;
+  /* Region identity colours: validated categorical palette (all 15 pairs, light + dark,
+     incl. colour-blind simulation) — see docs/plans design §4.1. Not the simulated wine colours. */
+  --c-barolo: #b06061; --c-barbaresco: #a78805; --c-burgundy: #2299a7;
+  --c-north-rhone: #8366d2; --c-south-rhone: #416110; --c-bordeaux: #295796;
 
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "PingFang TC", "Noto Serif TC", serif;
   --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang TC", "Noto Sans TC", sans-serif;
@@ -21,7 +23,7 @@
     --paper: #17130F; --paper-2: #211B16; --ink: #EDE6DA; --ink-2: #C9BFB1; --ink-3: #978C7F;
     --rule: #3A322A; --rule-soft: #2A231D; --accent: #C9A46A; --accent-ink: #17130F;
     --ghost: #3A322A; --swatch-bg: #F4EFE7;
-    --c-barolo: #D07A72; --c-barbaresco: #D9B27A; --c-burgundy: #E5A0B0;
-    --c-north-rhone: #A99BDA; --c-south-rhone: #E8A266; --c-bordeaux: #B88AA3;
+    --c-barolo: #bb6660; --c-barbaresco: #7b5f06; --c-burgundy: #06a5b5;
+    --c-north-rhone: #87489d; --c-south-rhone: #80a108; --c-bordeaux: #567ae0;
   }
 }
