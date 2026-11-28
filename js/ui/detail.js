@@ -1,7 +1,7 @@
 import { html, clear } from "../svg.js";
 
 // Small card shown when a chart mark is tapped.
-export function createDetail(container, items, { i18n, guideId, onOpenProfile }) {
+export function createDetail(container, items, { i18n, guideId, onOpenProfile, describe = null, profileSection = "regions" }) {
   const byId = Object.fromEntries(items.map((r) => [r.id, r]));
   const card = html("aside", {
     class: "detail",
@@ -25,6 +25,23 @@ export function createDetail(container, items, { i18n, guideId, onOpenProfile })
     if (!state) { card.hidden = true; return; }
     const r = byId[state.id];
     card.hidden = false;
+    // A guide can describe its own entries (Burgundy: villages, Grands Crus, Premiers Crus).
+    // describe(key, i18n) → { title, kicker?, lines: [string], profileId? }
+    if (describe) {
+      const d = describe(state.id, i18n);
+      closeBtn = html("button", { type: "button", class: "close", "aria-label": i18n.ui("detail.close"), onclick: () => close(), text: "✕" });
+      clear(card).append(...[
+        closeBtn,
+        d.kicker ? html("p", { class: "kicker detail-kicker", text: d.kicker }) : null,
+        html("h3", { id: "detail-title", text: d.title }),
+        ...d.lines.map((t, i) => html("p", { class: i === 0 ? "persona" : null, text: t })),
+        state.extra ? html("p", { class: "extra", text: i18n.t(state.extra) }) : null,
+        d.profileId ? html("a", { class: "open-profile", href: `#/${guideId}/${profileSection}`,
+          onclick: (e) => { e.preventDefault(); close({ restore: false }); onOpenProfile(d.profileId); },
+          text: i18n.ui("detail.openProfile") }) : null,
+      ].filter(Boolean));
+      return;
+    }
     clear(card).append(
       closeBtn = html("button", {
         type: "button",
@@ -39,7 +56,7 @@ export function createDetail(container, items, { i18n, guideId, onOpenProfile })
       state.extra ? html("p", { class: "extra", text: i18n.t(state.extra) }) : null,
       html("a", {
         class: "open-profile",
-        href: `#/${guideId}/regions`,
+        href: `#/${guideId}/${profileSection}`,
         onclick: (e) => {
           e.preventDefault();
           close({ restore: false });

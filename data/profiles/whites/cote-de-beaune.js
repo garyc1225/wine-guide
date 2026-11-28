@@ -1,4 +1,5 @@
 export default {
+  link: { href: "#/burgundy", label: { en: "Go deeper: Burgundy villages →", zh: "深入了解：勃根地村莊 →" } },
   grapes: { en: "100% Chardonnay, usually barrel-fermented with some new oak and bâtonnage (lees stirring).", zh: "100% 夏多內，通常在橡木桶中發酵，搭配部分新桶與攪桶（bâtonnage）。" },
   villages: [
     { name: "Meursault", note: { en: "Nutty and rich: hazelnut, butter, brioche. No Grand Cru, but top Premiers Crus such as Perrières, Charmes and Genevrières.", zh: "堅果感、豐潤：榛果、奶油、布里歐。沒有特級園，但有 Perrières、Charmes、Genevrières 等頂尖一級園。" } },

@@ -42,3 +42,16 @@
     --c-germany: #00889b; --c-austria: #c14459; --c-jura: #8052ba;
   }
 }
+
+/* Burgundy: wine-colour dots (red / white village) and radar role colours (first / second
+   village; reuses the validated Barolo/Bordeaux pair). Scoped by <html data-guide="burgundy">. */
+:root[data-guide="burgundy"] {
+  --wine-red: #9b2f3b; --wine-white: #9a7614; --c-role-a: #b06061; --c-role-b: #295796;
+  /* The two sides are groups, not identities: their chip bars stay neutral ink. */
+  --c-nuits: var(--ink-3); --c-beaune: var(--ink-3);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-guide="burgundy"] {
+    --wine-red: #c25a63; --wine-white: #b8932a; --c-role-a: #bb6660; --c-role-b: #567ae0;
+  }
+}

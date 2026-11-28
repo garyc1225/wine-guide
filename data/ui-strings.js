@@ -7,7 +7,7 @@ export const uiStrings = {
   "tab.burgundy": { en: "Burgundy", zh: "勃根地" },
   "tab.log": { en: "Log", zh: "紀錄" },
   "soon.title": { en: "Coming soon", zh: "即將推出" },
-  "soon.body": { en: "This guide is being written. The Reds and Whites guides are ready now.", zh: "此指南撰寫中，紅酒與白酒指南已可使用。" },
+  "soon.body": { en: "This guide is being written. The Reds, Whites and Burgundy guides are ready now.", zh: "此指南撰寫中，紅酒、白酒與勃根地指南已可使用。" },
   "section.map": { en: "Map", zh: "地圖" },
   "section.radar": { en: "Radar", zh: "雷達" },
   "section.aroma": { en: "Aroma", zh: "香氣" },

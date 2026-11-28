@@ -12,7 +12,8 @@ export function renderChips(container, data, { i18n, focus }) {
     "aria-pressed": String(focus.has(r.id)),
     style: `--chip-c: var(--c-${r.group})`, onclick: () => focus.toggle(r.id),
   }, [
-    html("span", { class: r.mark === "ring" ? "dot is-ring" : "dot", "aria-hidden": "true" }),
+    // Burgundy villages carry the wine-colour dot (red / white / both) of the metro line.
+    html("span", { class: r.known ? `dot wine-dot is-${r.known}` : r.mark === "ring" ? "dot is-ring" : "dot", "aria-hidden": "true" }),
     html("span", { class: "name", text: r.short }),
     lang === "zh" && r.zhName ? [
       document.createTextNode(" "),

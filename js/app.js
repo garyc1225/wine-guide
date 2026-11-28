@@ -3,7 +3,9 @@ import { createFocus, parseFocusParam, formatFocusParam, focusKey, migrateFocusK
 import { uiStrings } from "../data/ui-strings.js";
 import { reds } from "../data/reds.js";
 import { whites } from "../data/whites.js";
+import { burgundy } from "../data/burgundy.js";
 import { renderGuide } from "./views/guide.js";
+import { renderVillages } from "./views/villages.js";
 import { renderSoon } from "./views/soon.js";
 
 const storage = (() => { try { localStorage.setItem("wfg.t", "1"); localStorage.removeItem("wfg.t"); return localStorage; } catch { return null; } })();
@@ -12,13 +14,15 @@ const i18n = createI18n({ storage, strings: uiStrings });
 migrateFocusKey(storage);
 
 // Guides with content; every other tab shows "Coming soon".
-const GUIDES = { reds, whites };
+const GUIDES = { reds, whites, burgundy };
 const IDS = Object.fromEntries(Object.entries(GUIDES).map(([tab, g]) => [tab, g.items.map((it) => it.id)]));
 const FOCUS = Object.fromEntries(Object.keys(GUIDES).map((tab) => [tab, createFocus({ validIds: IDS[tab] })]));
 // Guide entries come last so they replace a "soon" placeholder once a guide exists.
+// Burgundy has its own page; every other guide uses the generic guide view.
+const RENDER = { burgundy: renderVillages };
 const VIEWS = {
   reds: renderSoon, whites: renderSoon, burgundy: renderSoon, log: renderSoon,
-  ...Object.fromEntries(Object.entries(GUIDES).map(([tab, g]) => [tab, (root, ctx) => renderGuide(root, g, ctx)])),
+  ...Object.fromEntries(Object.entries(GUIDES).map(([tab, g]) => [tab, (root, ctx) => (RENDER[tab] ?? renderGuide)(root, g, ctx)])),
 };
 
 const viewRoot = document.getElementById("view");
@@ -74,8 +78,9 @@ function route() {
     current.view?.destroy();
     current = { tab, view: VIEWS[tab](viewRoot, { i18n, focus }) };
     window.scrollTo(0, 0);
-  } else if (!section) {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    current.view.onRoute?.();
+    if (!section) window.scrollTo({ top: 0, behavior: "smooth" });
   }
   if (section) current.view.scrollTo?.(section);
 }
@@ -85,10 +90,18 @@ document.getElementById("lang-toggle").addEventListener("click", () => {
 });
 i18n.onLangChange(() => { applyShellLanguage(); current.view?.update(); });
 
+// A link to the page already open (ignoring focus, which the URL keeps) re-routes in place.
+const withoutFocus = (hash) => {
+  const [path, query = ""] = hash.split("?");
+  const params = new URLSearchParams(query);
+  params.delete("focus");
+  return params.toString() ? `${path}?${params}` : path;
+};
 document.addEventListener("click", (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   const a = e.target.closest('a[href^="#/"]');
-  if (a && a.getAttribute("href") === location.hash.split("?")[0]) { e.preventDefault(); route(); }
+  const href = a?.getAttribute("href");
+  if (a && (href === location.hash.split("?")[0] || href === withoutFocus(location.hash))) { e.preventDefault(); route(); }
 });
 
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";

@@ -10,8 +10,8 @@ test("opens on the Reds guide in English", async ({ page }) => {
 
 test("unbuilt tabs show Coming soon", async ({ page }) => {
   await page.goto("./#/reds");
-  await page.locator(".tabbar [data-tab='burgundy']").click();
-  await expect(page).toHaveURL(/#\/burgundy/);
+  await page.locator(".tabbar [data-tab='log']").click();
+  await expect(page).toHaveURL(/#\/log/);
   await expect(page.locator(".soon h2")).toHaveText("Coming soon");
 });
 

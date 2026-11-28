@@ -70,3 +70,17 @@ test("the Whites guide works offline after one visit", async ({ page, context })
   await expect(page.locator("#regions .profile")).toHaveCount(14);
   await context.setOffline(false);
 });
+
+test("the Burgundy guide works offline after one visit", async ({ page, context }) => {
+  await page.goto("./?sw#/reds");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.goto("./?sw#/burgundy");
+  await expect(page.locator(".guide-title")).toHaveText("Burgundy, village by village");
+  await expect(page.locator("#slope .station")).toHaveCount(14);
+  await page.getByRole("combobox", { name: "Find a village or vineyard" }).fill("amour");
+  await expect(page.locator(".lookup-list [role='option']")).toHaveCount(1);
+  await context.setOffline(false);
+});

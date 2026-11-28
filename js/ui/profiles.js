@@ -40,6 +40,7 @@ export function renderProfiles(container, items, { i18n }) {
           html("dt", { text: i18n.ui("profile.glass") }), html("dd", { text: i18n.t(p.serving.glass) }),
         ])),
         p.notes ? html("div", { class: "pnotes" }, p.notes.map((n) => html("p", { class: "callout", text: i18n.t(n) }))) : null,
+        p.link ? html("p", { class: "plink" }, [html("a", { href: p.link.href, text: i18n.t(p.link.label) })]) : null,
       ]),
     ]);
     return d;

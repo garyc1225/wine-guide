@@ -18,6 +18,9 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
   const shortAxisLabel = (id) => i18n.t(axes.find((a) => a.id === id).short);
   let local = [...data.radarDefault];
   let showTable = false;
+  // Burgundy colours the pair by role (first / second village): 12 villages can't each
+  // have a colour-blind-safe hue. Reds and Whites colour by region group.
+  const colourOf = (it, role) => (data.radarRoles ? `var(--c-role-${role})` : `var(--c-${it.group})`);
 
   // Optgroups only when a group holds several items (Whites); Reds stays a flat list.
   const grouped = data.groups.some((g) => data.items.filter((it) => it.group === g.id).length > 1);
@@ -77,7 +80,7 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
           label: shared ? `${a.short}, ${b.short} · ${axisLabel(axes[i].id)} ${v}` : `${a.short} · ${axisLabel(axes[i].id)} ${v}`,
           onActivate: () => onSelect(a.id, { en: `${axes[i].label.en}: ${v} / 5`, zh: `${axes[i].label.zh}：${v} / 5` }),
           children: [svg("circle", { class: "vtx vtx-a", cx: p.x, cy: p.y, r: 3,
-            style: `--c: var(--c-${a.group})` })],
+            style: `--c: ${colourOf(a, "a")}` })],
         }));
         // Only add B's mark if the value differs
         if (!shared) {
@@ -93,7 +96,7 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
             label: `${b.short} · ${axisLabel(axes[i].id)} ${b.radar[i]}`,
             onActivate: () => onSelect(b.id, { en: `${axes[i].label.en}: ${b.radar[i]} / 5`, zh: `${axes[i].label.zh}：${b.radar[i]} / 5` }),
             children: [svg("circle", { class: "vtx vtx-b", cx: pB.x, cy: pB.y, r: 3,
-              style: `--c: var(--c-${b.group})` })],
+              style: `--c: ${colourOf(b, "b")}` })],
           }));
         }
       }
@@ -109,19 +112,20 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
             svg("text", { class: "axis-lbl", x: lab.x, y: lab.y + 3, "text-anchor": anchor, text: shortAxisLabel(ax.id) }),
           ].filter(Boolean));
         }),
-        svg("polygon", { class: "shape shape-a", points: polygonPoints({ values: a.radar, max: 5, r: R, cx: C, cy: C }), style: `--c: var(--c-${a.group})` }),
-        svg("polygon", { class: "shape shape-b", points: polygonPoints({ values: b.radar, max: 5, r: R, cx: C, cy: C }), style: `--c: var(--c-${b.group})` }),
+        svg("polygon", { class: "shape shape-a", points: polygonPoints({ values: a.radar, max: 5, r: R, cx: C, cy: C }), style: `--c: ${colourOf(a, "a")}` }),
+        svg("polygon", { class: "shape shape-b", points: polygonPoints({ values: b.radar, max: 5, r: R, cx: C, cy: C }), style: `--c: ${colourOf(b, "b")}` }),
         ...marks,
       ].filter(Boolean));
 
       const firstTwo = f.length >= 3 ? html("p", { class: "radar-firsttwo", text: fill(i18n.ui("radar.firstTwo"), { n: f.length }) }) : null;
 
+      const marked = data.radarRoles || a.group === b.group;
       clear(root).append(...[
         // Same region = same colour: name the solid (●) and dashed (○) outlines.
         html("p", { class: "radar-title" }, [
-          html("span", { class: "who-a", style: `color: var(--c-${a.group})`, text: a.group === b.group ? `● ${a.short}` : a.short }),
+          html("span", { class: "who-a", style: `color: ${colourOf(a, "a")}`, text: marked ? `● ${a.short}` : a.short }),
           ` ${i18n.ui("radar.vs")} `,
-          html("span", { class: "who-b", style: `color: var(--c-${b.group})`, text: a.group === b.group ? `○ ${b.short}` : b.short }),
+          html("span", { class: "who-b", style: `color: ${colourOf(b, "b")}`, text: marked ? `○ ${b.short}` : b.short }),
         ]),
         firstTwo,
         html("div", { class: "pair-pick" }, [
@@ -143,7 +147,7 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
           })),
         html("div", { class: "radar-grid" }, [
           chart,
-          diffStrip({ rows, a, b, axisLabel, i18n, showTable, onToggleTable: () => { showTable = !showTable; draw(); } }),
+          diffStrip({ rows, a, b, colourA: colourOf(a, "a"), colourB: colourOf(b, "b"), axisLabel, i18n, showTable, onToggleTable: () => { showTable = !showTable; draw(); } }),
         ].filter(Boolean)),
         html("p", { class: "callout radar-summary", text: summarize(rows, { a: a.short, b: b.short, labels, lang: i18n.getLang() }) }),
         showTable ? null : dataTable(document, `${a.short} ${i18n.ui("radar.vs")} ${b.short}`, ["", a.short, b.short],

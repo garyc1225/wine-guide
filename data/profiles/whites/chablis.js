@@ -1,4 +1,5 @@
 export default {
+  link: { href: "#/burgundy", label: { en: "More Burgundy: the Côte d'Or villages →", zh: "更多勃根地：金丘村莊 →" } },
   grapes: { en: "100% Chardonnay, mostly unoaked or aged in old barrels.", zh: "100% 夏多內，多數不過桶或只用舊桶。" },
   villages: [
     { name: "Petit Chablis", note: { en: "Outlying plateaus on Portlandian limestone; lightest and simplest, drink young.", zh: "外圍台地，波特蘭階石灰岩；最清淡簡單，宜年輕飲用。" } },

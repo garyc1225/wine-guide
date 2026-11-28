@@ -1,4 +1,5 @@
 export default {
+  link: { href: "#/burgundy", label: { en: "Go deeper: Burgundy villages →", zh: "深入了解：勃根地村莊 →" } },
   grapes: { en: "Pinot Noir, almost always on its own.", zh: "黑皮諾，幾乎都是單一品種。" },
   villages: [
     { name: "Gevrey-Chambertin", note: { en: "Côte de Nuits: the most powerful and structured.", zh: "夜丘：最強勁、結構最紮實。" } },
