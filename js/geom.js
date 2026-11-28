@@ -21,3 +21,15 @@ export function polygonPoints({ values, max, r, cx, cy }) {
     .map(({ x, y }) => `${x},${y}`)
     .join(" ");
 }
+
+// 1-D label spreading: returns positions (same order as values) at least `gap` apart,
+// within [lo, hi], moving each value as little as a forward-then-backward pass allows.
+export function spread(values, { gap, lo = -Infinity, hi = Infinity }) {
+  const order = values.map((_, i) => i).sort((a, b) => values[a] - values[b] || a - b);
+  const pos = order.map((i) => values[i]);
+  for (let k = 0; k < pos.length; k++) pos[k] = Math.max(pos[k], lo, k ? pos[k - 1] + gap : -Infinity);
+  for (let k = pos.length - 1; k >= 0; k--) pos[k] = Math.min(pos[k], hi, k < pos.length - 1 ? pos[k + 1] - gap : Infinity);
+  const out = new Array(values.length);
+  order.forEach((i, k) => { out[i] = round2(pos[k]); });
+  return out;
+}

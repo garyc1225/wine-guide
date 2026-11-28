@@ -1,16 +1,26 @@
 import { createI18n } from "./i18n.js";
-import { createFocus, parseFocusParam, formatFocusParam } from "./focus.js";
+import { createFocus, parseFocusParam, formatFocusParam, focusKey, migrateFocusKey } from "./focus.js";
 import { uiStrings } from "../data/ui-strings.js";
 import { reds } from "../data/reds.js";
-import { renderReds } from "./views/reds.js";
+import { whites } from "../data/whites.js";
+import { renderGuide } from "./views/guide.js";
 import { renderSoon } from "./views/soon.js";
 
 const storage = (() => { try { localStorage.setItem("wfg.t", "1"); localStorage.removeItem("wfg.t"); return localStorage; } catch { return null; } })();
+const read = (key) => { try { return storage?.getItem(key) ?? null; } catch { return null; } };
 const i18n = createI18n({ storage, strings: uiStrings });
-const REGION_IDS = reds.regions.map((r) => r.id);
-const focus = createFocus({ validIds: REGION_IDS });
+migrateFocusKey(storage);
 
-const VIEWS = { reds: renderReds, whites: renderSoon, burgundy: renderSoon, log: renderSoon };
+// Guides with content; every other tab shows "Coming soon".
+const GUIDES = { reds, whites };
+const IDS = Object.fromEntries(Object.entries(GUIDES).map(([tab, g]) => [tab, g.items.map((it) => it.id)]));
+const FOCUS = Object.fromEntries(Object.keys(GUIDES).map((tab) => [tab, createFocus({ validIds: IDS[tab] })]));
+// Guide entries come last so they replace a "soon" placeholder once a guide exists.
+const VIEWS = {
+  reds: renderSoon, whites: renderSoon, burgundy: renderSoon, log: renderSoon,
+  ...Object.fromEntries(Object.entries(GUIDES).map(([tab, g]) => [tab, (root, ctx) => renderGuide(root, g, ctx)])),
+};
+
 const viewRoot = document.getElementById("view");
 let current = { tab: null, view: null };
 
@@ -20,25 +30,26 @@ function parseHash() {
   return { tab: VIEWS[tab] ? tab : null, section, query };
 }
 
+// The URL carries the open guide's focus only.
 function writeUrl() {
   const { tab, section } = parseHash();
   const path = `#/${tab ?? "reds"}${section ? "/" + section : ""}`;
   const params = new URLSearchParams(location.hash.split("?")[1] || "");
   params.delete("focus");
-  const parts = [params.toString(), formatFocusParam(focus.get())].filter(Boolean);
+  const f = FOCUS[tab ?? "reds"];
+  const parts = [params.toString(), f ? formatFocusParam(f.get()) : ""].filter(Boolean);
   history.replaceState(null, "", parts.length ? `${path}?${parts.join("&")}` : path);
 }
 
-focus.onFocusChange((ids) => {
-  try { storage?.setItem("wfg.focus", ids.join(",")); } catch {}
-  writeUrl();
-});
-
-// Restore focus: URL wins, then storage.
-const fromUrl = parseFocusParam(location.hash, REGION_IDS);
-const stored = storage?.getItem("wfg.focus");
-focus.set(fromUrl ?? (stored ? stored.split(",") : []));
-writeUrl();
+// Restore each guide's focus from storage; the URL (read in route) wins for the open guide.
+for (const [tab, f] of Object.entries(FOCUS)) {
+  const stored = read(focusKey(tab));
+  if (stored) f.set(stored.split(","));
+  f.onFocusChange((ids) => {
+    try { storage?.setItem(focusKey(tab), ids.join(",")); } catch {}
+    if (parseHash().tab === tab) writeUrl();
+  });
+}
 
 function applyShellLanguage() {
   const lang = i18n.getLang();
@@ -52,8 +63,9 @@ function applyShellLanguage() {
 function route() {
   const { tab, section } = parseHash();
   if (!tab) { location.replace("#/reds"); return; }
-  const f = parseFocusParam(location.hash, REGION_IDS);
-  if (f) focus.set(f);
+  const focus = FOCUS[tab];
+  const fromUrl = focus ? parseFocusParam(location.hash, IDS[tab]) : null;
+  if (fromUrl) focus.set(fromUrl);
   else writeUrl();
   document.querySelectorAll(".tabbar [data-tab]").forEach((a) => {
     if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");

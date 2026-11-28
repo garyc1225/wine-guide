@@ -124,7 +124,17 @@ table.visually-hidden { display: block; }
   align-items: center; padding: var(--s3) 0;
 }
 .profile summary::-webkit-details-marker { display: none; }
-.profile .dot { width: 12px; height: 12px; border-radius: 50%; }
+.profile .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); }
+.profile .dot.is-ring { background: none; box-shadow: inset 0 0 0 2.5px var(--pc); }
+.chip .dot.is-ring { background: none; box-shadow: inset 0 0 0 2px var(--chip-c); }
+.chips.is-focusing .chip[aria-pressed="false"] .dot.is-ring { background: none; box-shadow: inset 0 0 0 2px var(--ghost); }
+.chips.is-grouped { flex-direction: column; gap: var(--s2); }
+.chip-group { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.group-chip { border-color: transparent; padding-left: var(--s2); font: 600 var(--fs-kicker)/1 var(--sans); letter-spacing: var(--track); text-transform: uppercase; color: var(--ink-2); }
+.group-chip .bar { width: 4px; height: 18px; border-radius: 2px; background: var(--chip-c); flex: none; }
+.group-chip[aria-pressed="true"] { border-color: var(--ink); background: var(--paper-2); }
+.group-chip[aria-pressed="mixed"] { border-color: var(--rule); border-style: dashed; }
+.chips.is-focusing .group-chip[aria-pressed="false"] .bar { background: var(--ghost); }
 .profile .pname { font: 600 1.25rem/1.1 var(--serif); }
 .profile .ppersona { grid-column: 2; font: italic var(--fs-small)/1.3 var(--serif); color: var(--ink-3); }
 .pbody { display: grid; gap: var(--s4) var(--s5); padding: 0 0 var(--s5); }

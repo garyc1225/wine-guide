@@ -1,4 +1,4 @@
-/* Shared SVG chart styling. Region colours come from --c-<id> tokens. */
+/* Shared SVG chart styling. Item colours come from --c-<group> tokens. */
 .chart text { font-family: var(--sans); }
 .chart .grid { stroke: var(--rule); stroke-width: 1; }
 .chart .grid-soft { stroke: var(--rule-soft); stroke-width: 1; fill: none; }
@@ -15,6 +15,9 @@
 .chart .mark:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
 .chart .mark.is-faded .pt { fill: var(--ghost); }
 .chart .mark.is-faded .lbl { fill: var(--ink-3); }
+.chart .pt.is-ring { fill: var(--paper); stroke: var(--c); stroke-width: 2.5; }
+.chart .mark.is-faded .pt.is-ring { fill: var(--paper); stroke: var(--ghost); }
+.chart .is-outlined { stroke: var(--rule); stroke-width: 1; }
 .chart .is-faded-shape { opacity: .12; }
 
 /* Radar + difference strip */
@@ -66,6 +69,15 @@
 .dotmatrix .cell.is-signature .d { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
 .dotmatrix .cell.is-faded .d { background: var(--ghost); box-shadow: none; }
 .dotmatrix .cell:focus-visible { outline-offset: -2px; }
+.dotmatrix .colhead { vertical-align: bottom; padding: 0 0 var(--s2); }
+.dotmatrix .colhead span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; letter-spacing: .04em; }
+:lang(zh) .dotmatrix .colhead span { transform: none; letter-spacing: .2em; }
+.dotmatrix.is-item-rows .rowhead { border-left: 3px solid var(--c); padding-left: var(--s2); white-space: nowrap; }
+.dotmatrix .rowhead .mk { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: middle; }
+.dotmatrix .rowhead .mk.is-ring { background: none; box-shadow: inset 0 0 0 2px var(--c); }
+.dotmatrix .rowhead.is-faded { color: var(--ink-3); }
+.dotmatrix tr.group-start > * { border-top: 1px solid var(--rule-soft); }
+.show-all { margin-top: var(--s3); }
 
 /* Colour swatches */
 .swatch-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s4) var(--s3); background: var(--swatch-bg); padding: var(--s4); }
@@ -78,6 +90,11 @@
 .swatch:focus-visible { outline-color: #7A1F2B; }
 .swatch-plot { margin-top: var(--s5); }
 .swatch-scatter .mark.is-faded .disc { opacity: .18; }
+.swatch-row.is-dense { grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 400px) { .swatch-row.is-dense { grid-template-columns: repeat(4, 1fr); } }
+.swatch-row.is-dense .swatch svg { width: 56px; height: 56px; }
+.swatch-row.is-dense .swatch { align-content: start; }
+.swatch-scatter .leader { stroke: var(--ink-3); stroke-width: .75; }
 
 /* Cap chart widths on wide screens */
 @media (min-width: 700px) {

@@ -27,3 +27,18 @@
     --c-north-rhone: #87489d; --c-south-rhone: #80a108; --c-bordeaux: #567ae0;
   }
 }
+
+/* Whites: one identity colour per region (7). Validated separately across all 21 pairs,
+   light + dark incl. colour-blind simulation (round 2 design §2.4). The light CVD floor
+   (ΔE 7.1) is legal only with secondary encoding: direct labels, dot/ring marks and
+   solid/dashed radar outlines. Scoped by <html data-guide="whites">; Reds is untouched. */
+:root[data-guide="whites"] {
+  --c-burgundy: #aa862e; --c-loire: #437b1c; --c-bordeaux: #517ed5; --c-rhone: #80421a;
+  --c-germany: #0d9b94; --c-austria: #bf5664; --c-jura: #6f438e;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-guide="whites"] {
+    --c-burgundy: #766207; --c-loire: #3eaa65; --c-bordeaux: #5d8ef3; --c-rhone: #d97400;
+    --c-germany: #00889b; --c-austria: #c14459; --c-jura: #8052ba;
+  }
+}

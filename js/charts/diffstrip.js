@@ -15,8 +15,8 @@ export function diffStrip({ rows, a, b, axisLabel, i18n, showTable, onToggleTabl
         svg("text", { class: "lbl lbl-sm", x: 0, y: y + 4, text: axisLabel(r.axis) }),
         svg("line", { class: "grid", x1: X(1), y1: y, x2: X(5), y2: y }),
         svg("line", { class: "gap", x1: X(lo), y1: y, x2: X(hi), y2: y }),
-        svg("circle", { class: "dot-a", cx: X(r.a), cy: y, r: 5, style: `--c: var(--c-${a.id})` }),
-        svg("circle", { class: "dot-b", cx: X(r.b), cy: y, r: 5, style: `--c: var(--c-${b.id})` }),
+        svg("circle", { class: "dot-a", cx: X(r.a), cy: y, r: 5, style: `--c: var(--c-${a.group})` }),
+        svg("circle", { class: "dot-b", cx: X(r.b), cy: y, r: 5, style: `--c: var(--c-${b.group})` }),
         r.abs ? svg("text", { class: "gap-lbl", x: X(hi) + 9, y: y + 4, text: `${r.diff > 0 ? "+" : "−"}${r.abs}` }) : null,
       ].filter(Boolean));
     }),
@@ -28,8 +28,8 @@ export function diffStrip({ rows, a, b, axisLabel, i18n, showTable, onToggleTabl
   const table = showTable ? html("table", { class: "diff-table" }, [
     html("thead", {}, [html("tr", {}, [
       html("th", { text: "" }),
-      html("th", { text: a.name }),
-      html("th", { text: b.name })
+      html("th", { text: a.short }),
+      html("th", { text: b.short })
     ].filter(Boolean))]),
     html("tbody", {}, rows.map((r) => html("tr", {}, [
       html("th", { text: axisLabel(r.axis) }),

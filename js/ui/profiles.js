@@ -1,8 +1,8 @@
 import { html, clear } from "../svg.js";
 
-// Expandable nine-field region profiles.
-export function renderProfiles(container, regions, { i18n }) {
-  const byId = Object.fromEntries(regions.map((r) => [r.id, r]));
+// Expandable nine-field item profiles.
+export function renderProfiles(container, items, { i18n }) {
+  const byId = Object.fromEntries(items.map((r) => [r.id, r]));
   const openIds = new Set();
   const wrap = html("div", { class: "profiles" });
   container.append(wrap);
@@ -16,7 +16,7 @@ export function renderProfiles(container, regions, { i18n }) {
     const d = html("details", { class: "profile", id: `profile-${r.id}`, open: openIds.has(r.id),
       ontoggle: (e) => (e.target.open ? openIds.add(r.id) : openIds.delete(r.id)) }, [
       html("summary", {}, [
-        html("span", { class: "dot", style: `background: var(--c-${r.id})`, "aria-hidden": "true" }),
+        html("span", { class: r.mark === "ring" ? "dot is-ring" : "dot", style: `--pc: var(--c-${r.group})`, "aria-hidden": "true" }),
         html("span", { class: "pname", text: r.name }),
         html("span", { class: "ppersona", text: i18n.t(r.persona) }),
       ]),
@@ -45,7 +45,7 @@ export function renderProfiles(container, regions, { i18n }) {
     return d;
   }
 
-  function draw() { clear(wrap).append(...regions.map(card)); }
+  function draw() { clear(wrap).append(...items.map(card)); }
   function open(id) {
     openIds.add(id);
     draw();

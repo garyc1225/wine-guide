@@ -1,8 +1,8 @@
 import { html, clear } from "../svg.js";
 
 // Small card shown when a chart mark is tapped.
-export function createDetail(container, regions, { i18n, onOpenProfile }) {
-  const byId = Object.fromEntries(regions.map((r) => [r.id, r]));
+export function createDetail(container, items, { i18n, guideId, onOpenProfile }) {
+  const byId = Object.fromEntries(items.map((r) => [r.id, r]));
   const card = html("aside", {
     class: "detail",
     role: "dialog",
@@ -39,7 +39,7 @@ export function createDetail(container, regions, { i18n, onOpenProfile }) {
       state.extra ? html("p", { class: "extra", text: i18n.t(state.extra) }) : null,
       html("a", {
         class: "open-profile",
-        href: `#/reds/regions`,
+        href: `#/${guideId}/regions`,
         onclick: (e) => {
           e.preventDefault();
           close({ restore: false });

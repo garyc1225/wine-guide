@@ -1,6 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { createI18n } from "../../js/i18n.js";
+import { createI18n, fill, guideI18n } from "../../js/i18n.js";
 
 function memoryStorage() {
   const m = new Map();
@@ -98,4 +98,22 @@ test("t(3) returns '3'", () => {
 test("uiIn() looks up a string in a given language", () => {
   assert.equal(i18n.uiIn("zh", "hello"), "你好");
   assert.equal(i18n.uiIn("en", "hello"), "Hello");
+});
+
+test("fill replaces {names} and leaves unknown ones", () => {
+  assert.equal(fill("Show all {n}", { n: 14 }), "Show all 14");
+  assert.equal(fill("{x} · {y} · {z}", { x: 1, y: 2 }), "1 · 2 · {z}");
+});
+
+test("guideI18n: guide ui overrides win, everything else falls through", () => {
+  const base = createI18n({ storage: null, strings: { "a": { en: "A", zh: "甲" }, "b": { en: "B", zh: "乙" } } });
+  const g = guideI18n(base, { ui: { b: { en: "Bee", zh: "蜂" } } });
+  assert.equal(g.ui("a"), "A");
+  assert.equal(g.ui("b"), "Bee");
+  assert.equal(g.uiIn("zh", "b"), "蜂");
+  assert.equal(g.uiIn("zh", "a"), "甲");
+  base.setLang("zh");
+  assert.equal(g.ui("b"), "蜂");
+  assert.equal(g.getLang(), "zh");
+  assert.equal(g.t({ en: "x", zh: "叉" }), "叉");
 });

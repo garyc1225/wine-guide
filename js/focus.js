@@ -64,3 +64,15 @@ export function parseFocusParam(hash, validIds) {
 export function formatFocusParam(ids) {
   return ids.length ? `focus=${ids.join(",")}` : "";
 }
+
+export const focusKey = (guideId) => `wfg.focus.${guideId}`;
+
+// Round 1 kept the Reds focus under "wfg.focus"; move it once, never clobbering newer data.
+export function migrateFocusKey(storage) {
+  try {
+    const old = storage?.getItem("wfg.focus");
+    if (old == null) return;
+    if (storage.getItem(focusKey("reds")) == null) storage.setItem(focusKey("reds"), old);
+    storage.removeItem("wfg.focus");
+  } catch { /* storage unavailable: nothing to migrate */ }
+}

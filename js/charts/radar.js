@@ -4,26 +4,33 @@ import { compareRadar, summarize, pickPair } from "../summary.js";
 import { mark, dataTable } from "./marks.js";
 import { diffStrip } from "./diffstrip.js";
 import { withFocusKept } from "../ui/keepfocus.js";
+import { fill } from "../i18n.js";
 
 const S = 300, C = 150, R = 100;
 
 export function renderRadar(container, data, { i18n, focus, onSelect }) {
   const root = html("div", { class: "chart radar" });
   container.append(root);
-  const byId = Object.fromEntries(data.regions.map((r) => [r.id, r]));
-  const ids = data.regions.map((r) => r.id);
+  const byId = Object.fromEntries(data.items.map((r) => [r.id, r]));
+  const ids = data.items.map((r) => r.id);
   const axes = data.radarAxes;
   const axisLabel = (id) => i18n.t(axes.find((a) => a.id === id).label);
   const shortAxisLabel = (id) => i18n.t(axes.find((a) => a.id === id).short);
-  let local = ["barolo", "burgundy"];
+  let local = [...data.radarDefault];
   let showTable = false;
 
+  // Optgroups only when a group holds several items (Whites); Reds stays a flat list.
+  const grouped = data.groups.some((g) => data.items.filter((it) => it.group === g.id).length > 1);
+
   function select(name, value) {
+    const opt = (r) => html("option", { value: r.id, selected: r.id === value, text: r.short });
+    const options = grouped
+      ? data.groups.map((g) => html("optgroup", { label: i18n.t(g.name) }, data.items.filter((it) => it.group === g.id).map(opt)))
+      : data.items.map(opt);
     return html("label", {}, [
       html("span", { class: "visually-hidden", text: i18n.ui(name === "a" ? "radar.pickA" : "radar.pickB") }),
-      html("select", { class: "select", name, "data-key": `pick:${name}`, onchange: (e) => choose(name, e.target.value) },
-        data.regions.map((r) => html("option", { value: r.id, selected: r.id === value, text: r.name }))),
-    ].filter(Boolean));
+      html("select", { class: "select", name, "data-key": `pick:${name}`, onchange: (e) => choose(name, e.target.value) }, options),
+    ]);
   }
 
   function choose(name, value) {
@@ -67,10 +74,10 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
           focusable: false,
           a11yHidden: true,
           key: `vtx:${a.id}:${axes[i].id}`,
-          label: shared ? `${a.name}, ${b.name} · ${axisLabel(axes[i].id)} ${v}` : `${a.name} · ${axisLabel(axes[i].id)} ${v}`,
+          label: shared ? `${a.short}, ${b.short} · ${axisLabel(axes[i].id)} ${v}` : `${a.short} · ${axisLabel(axes[i].id)} ${v}`,
           onActivate: () => onSelect(a.id, { en: `${axes[i].label.en}: ${v} / 5`, zh: `${axes[i].label.zh}：${v} / 5` }),
           children: [svg("circle", { class: "vtx vtx-a", cx: p.x, cy: p.y, r: 3,
-            style: `--c: var(--c-${a.id})` })],
+            style: `--c: var(--c-${a.group})` })],
         }));
         // Only add B's mark if the value differs
         if (!shared) {
@@ -83,15 +90,15 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
             focusable: false,
             a11yHidden: true,
             key: `vtx:${b.id}:${axes[i].id}`,
-            label: `${b.name} · ${axisLabel(axes[i].id)} ${b.radar[i]}`,
+            label: `${b.short} · ${axisLabel(axes[i].id)} ${b.radar[i]}`,
             onActivate: () => onSelect(b.id, { en: `${axes[i].label.en}: ${b.radar[i]} / 5`, zh: `${axes[i].label.zh}：${b.radar[i]} / 5` }),
             children: [svg("circle", { class: "vtx vtx-b", cx: pB.x, cy: pB.y, r: 3,
-              style: `--c: var(--c-${b.id})` })],
+              style: `--c: var(--c-${b.group})` })],
           }));
         }
       }
 
-      const chart = svg("svg", { class: "radar-plot", viewBox: "-40 0 380 300", role: "group", "aria-label": `${a.name} ${i18n.ui("radar.vs")} ${b.name}` }, [
+      const chart = svg("svg", { class: "radar-plot", viewBox: "-40 0 380 300", role: "group", "aria-label": `${a.short} ${i18n.ui("radar.vs")} ${b.short}` }, [
         ...[1, 2, 3, 4, 5].map((k) => svg("polygon", { class: "grid-soft", points: polygonPoints({ values: Array(n).fill(k), max: 5, r: R, cx: C, cy: C }) })),
         ...axes.map((ax, i) => {
           const end = radarPoint({ i, n, value: 5, max: 5, r: R, cx: C, cy: C });
@@ -102,19 +109,20 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
             svg("text", { class: "axis-lbl", x: lab.x, y: lab.y + 3, "text-anchor": anchor, text: shortAxisLabel(ax.id) }),
           ].filter(Boolean));
         }),
-        svg("polygon", { class: "shape shape-a", points: polygonPoints({ values: a.radar, max: 5, r: R, cx: C, cy: C }), style: `--c: var(--c-${a.id})` }),
-        svg("polygon", { class: "shape shape-b", points: polygonPoints({ values: b.radar, max: 5, r: R, cx: C, cy: C }), style: `--c: var(--c-${b.id})` }),
+        svg("polygon", { class: "shape shape-a", points: polygonPoints({ values: a.radar, max: 5, r: R, cx: C, cy: C }), style: `--c: var(--c-${a.group})` }),
+        svg("polygon", { class: "shape shape-b", points: polygonPoints({ values: b.radar, max: 5, r: R, cx: C, cy: C }), style: `--c: var(--c-${b.group})` }),
         ...marks,
       ].filter(Boolean));
 
-      const firstTwo = f.length >= 3 ? html("p", { class: "radar-firsttwo", text: i18n.ui("radar.firstTwo").replace("{n}", String(f.length)) }) : null;
+      const firstTwo = f.length >= 3 ? html("p", { class: "radar-firsttwo", text: fill(i18n.ui("radar.firstTwo"), { n: f.length }) }) : null;
 
       clear(root).append(...[
+        // Same region = same colour: name the solid (●) and dashed (○) outlines.
         html("p", { class: "radar-title" }, [
-          html("span", { class: "who-a", style: `color: var(--c-${a.id})`, text: a.name }),
+          html("span", { class: "who-a", style: `color: var(--c-${a.group})`, text: a.group === b.group ? `● ${a.short}` : a.short }),
           ` ${i18n.ui("radar.vs")} `,
-          html("span", { class: "who-b", style: `color: var(--c-${b.id})`, text: b.name }),
-        ].filter(Boolean)),
+          html("span", { class: "who-b", style: `color: var(--c-${b.group})`, text: a.group === b.group ? `○ ${b.short}` : b.short }),
+        ]),
         firstTwo,
         html("div", { class: "pair-pick" }, [
           select("a", a.id),
@@ -130,15 +138,15 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
               "data-key": `preset:${p}-${q}`,
               "aria-pressed": String(isActive),
               onclick: () => focus.set(isActive ? f.slice(2) : [p, q]),
-              text: `${byId[p].name} × ${byId[q].name}`
+              text: `${byId[p].short} × ${byId[q].short}`
             });
           })),
         html("div", { class: "radar-grid" }, [
           chart,
           diffStrip({ rows, a, b, axisLabel, i18n, showTable, onToggleTable: () => { showTable = !showTable; draw(); } }),
         ].filter(Boolean)),
-        html("p", { class: "callout radar-summary", text: summarize(rows, { a: a.name, b: b.name, labels, lang: i18n.getLang() }) }),
-        showTable ? null : dataTable(document, `${a.name} ${i18n.ui("radar.vs")} ${b.name}`, ["", a.name, b.name],
+        html("p", { class: "callout radar-summary", text: summarize(rows, { a: a.short, b: b.short, labels, lang: i18n.getLang() }) }),
+        showTable ? null : dataTable(document, `${a.short} ${i18n.ui("radar.vs")} ${b.short}`, ["", a.short, b.short],
           axes.map((ax, i) => [axisLabel(ax.id), a.radar[i], b.radar[i]]))
       ].filter(Boolean));
     });

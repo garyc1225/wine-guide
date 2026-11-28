@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { redsProfiles } from "../../data/reds-profiles.js";
 import { reds } from "../../data/reds.js";
 
-const IDS = reds.regions.map((r) => r.id);
+const IDS = reds.items.map((r) => r.id);
 const isBi = (v) => v && typeof v.en === "string" && v.en.trim() && typeof v.zh === "string" && v.zh.trim();
 const TIERS = ["$", "$$", "$$$", "$$$$", "$–$$", "$–$$$", "$$–$$$", "$$–$$$$", "$–$$$$"];
 
-test("profile keys match reds.regions ids", () => {
+test("profile keys match reds.items ids", () => {
   assert.deepEqual(Object.keys(redsProfiles).sort(), IDS.slice().sort());
 });
 

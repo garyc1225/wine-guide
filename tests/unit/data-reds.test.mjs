@@ -20,11 +20,11 @@ test("every bilingual text has en and zh", () => {
 });
 
 test("six regions in canonical order", () => {
-  assert.deepEqual(reds.regions.map((r) => r.id), IDS);
+  assert.deepEqual(reds.items.map((r) => r.id), IDS);
 });
 
 test("radar vectors match the approved corrections (spec §6.7)", () => {
-  const radar = Object.fromEntries(reds.regions.map((r) => [r.id, r.radar]));
+  const radar = Object.fromEntries(reds.items.map((r) => [r.id, r.radar]));
   assert.deepEqual(radar, {
     barolo: [5, 5, 4, 3, 5, 4, 3, 3],
     barbaresco: [4, 5, 3, 3, 5, 3, 4, 3],
@@ -37,7 +37,7 @@ test("radar vectors match the approved corrections (spec §6.7)", () => {
 
 test("map coordinates and colour depth are on 1–5 scales; colours are hex", () => {
   const hex = /^#[0-9a-f]{6}$/i;
-  for (const r of reds.regions) {
+  for (const r of reds.items) {
     assert.equal(r.map.length, 2, r.id);
     r.map.forEach((v) => assert.ok(v >= 1 && v <= 5, `${r.id} map`));
     assert.ok(r.colour.depth >= 1 && r.colour.depth <= 5, `${r.id} depth`);
@@ -89,7 +89,7 @@ test("every section has kicker, title and takeaway", () => {
 });
 
 test("all referenced region ids exist", () => {
-  const regionIds = new Set(reds.regions.map((r) => r.id));
+  const regionIds = new Set(reds.items.map((r) => r.id));
   // radarPresets
   reds.radarPresets.flat().forEach((id) => assert.ok(regionIds.has(id), `radarPresets: ${id}`));
   // story focus

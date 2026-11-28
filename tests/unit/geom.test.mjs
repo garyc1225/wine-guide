@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { linear, radarPoint, polygonPoints, round2 } from "../../js/geom.js";
+import { linear, radarPoint, polygonPoints, round2, spread } from "../../js/geom.js";
 
 test("linear maps domain to range, including inverted ranges", () => {
   const x = linear([1, 5], [0, 100]);
@@ -28,4 +28,15 @@ test("polygonPoints joins vertices with 2-decimal rounding", () => {
 test("round2", () => {
   assert.equal(round2(1.23456), 1.23);
   assert.equal(round2(-0.0001), 0);
+});
+
+test("spread pushes close values apart, keeping input order", () => {
+  assert.deepEqual(spread([10, 12, 30], { gap: 5 }), [10, 15, 30]);
+  assert.deepEqual(spread([30, 10, 12], { gap: 5 }), [30, 10, 15]);
+  assert.deepEqual(spread([0, 50, 100], { gap: 5 }), [0, 50, 100]);
+});
+
+test("spread respects the upper and lower bounds", () => {
+  assert.deepEqual(spread([95, 98, 99], { gap: 5, hi: 100 }), [90, 95, 100]);
+  assert.deepEqual(spread([-3, 0], { gap: 5, lo: 0 }), [0, 5]);
 });

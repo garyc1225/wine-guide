@@ -35,7 +35,7 @@ export function renderFocusBar(container, regions, { i18n, focus }) {
   function draw() {
     const ids = focus.get();
     bar.hidden = ids.length === 0;
-    names.textContent = ids.map((id) => byId[id].name).join(" · ");
+    names.textContent = ids.map((id) => byId[id].short).join(" · ");
   }
 
   function onLang() {

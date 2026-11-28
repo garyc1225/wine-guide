@@ -17,6 +17,8 @@ export function renderRingVenn(container, data, { i18n, focus }) {
   function draw() {
     withFocusKept(root, () => {
       const v = data.venn;
+      const groupOf = (id) => data.items.find((it) => it.id === id).group;
+      const at = { ...AREAS, ...(v.at ?? {}) };
       const setShown = v.sets.map((s) => s.members.some((id) => focus.isShown(id)));
       const ringOf = { a: [0], b: [1], c: [2], ab: [0, 1], ac: [0, 2], bc: [1, 2], abc: [0, 1, 2] };
       const lang = i18n.getLang();
@@ -27,7 +29,7 @@ export function renderRingVenn(container, data, { i18n, focus }) {
           cx: RINGS[i].cx,
           cy: RINGS[i].cy,
           r: R,
-          style: `--c: var(--c-${s.members[0]})`,
+          style: `--c: var(--c-${groupOf(s.members[0])})`,
         })),
         ...v.sets.map((s, i) => svg("text", {
           class: `set-lbl${setShown[i] ? "" : " is-faded-text"}`,
@@ -41,7 +43,7 @@ export function renderRingVenn(container, data, { i18n, focus }) {
         })),
         ...Object.entries(v.areas).map(([key, items]) => {
           const faded = !ringOf[key].some((i) => setShown[i]);
-          const { x, y } = AREAS[key];
+          const { x, y } = at[key];
           const lines = items.map((it) => i18n.t(it));
 
           // Build aria-label: "<sets>: <items>" with lang-appropriate punctuation

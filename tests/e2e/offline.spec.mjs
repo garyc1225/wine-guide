@@ -57,3 +57,16 @@ test("manifest is linked and valid JSON", async ({ page, request }) => {
   expect(m.display).toBe("standalone");
   expect(m.icons.length).toBeGreaterThanOrEqual(3);
 });
+
+test("the Whites guide works offline after one visit", async ({ page, context }) => {
+  await page.goto("./?sw#/reds");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.goto("./?sw#/whites");
+  await expect(page.locator(".guide-title")).toHaveText("Old World Whites");
+  await expect(page.locator("#map .compass .mark")).toHaveCount(14);
+  await expect(page.locator("#regions .profile")).toHaveCount(14);
+  await context.setOffline(false);
+});

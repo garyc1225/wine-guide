@@ -58,3 +58,19 @@ export function createI18n({ storage, strings = {} }) {
     },
   };
 }
+
+// "Show all {n}" + { n: 14 } → "Show all 14". Unknown names are left as they are.
+export function fill(template, vars) {
+  return String(template).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+}
+
+// A guide's view of i18n: keys in guide.ui override the shared interface strings.
+export function guideI18n(i18n, guide) {
+  const own = guide.ui ?? {};
+  const has = (k) => Object.prototype.hasOwnProperty.call(own, k);
+  return {
+    ...i18n,
+    ui: (key) => (has(key) ? i18n.t(own[key]) : i18n.ui(key)),
+    uiIn: (lang, key) => (has(key) ? (own[key][lang] ?? own[key].en) : i18n.uiIn(lang, key)),
+  };
+}

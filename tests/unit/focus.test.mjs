@@ -1,6 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { createFocus, parseFocusParam, formatFocusParam } from "../../js/focus.js";
+import { createFocus, parseFocusParam, formatFocusParam, focusKey, migrateFocusKey } from "../../js/focus.js";
 
 const IDS = ["barolo", "barbaresco", "burgundy", "north-rhone", "south-rhone", "bordeaux"];
 let focus;
@@ -111,4 +111,33 @@ test("set() with same list in same order does not notify", () => {
   focus.set(["barolo", "burgundy"]);
   focus.set(["barolo", "burgundy"]);
   assert.deepEqual(seen, [["barolo", "burgundy"]]);
+});
+
+const memStorage = (init = {}) => {
+  const m = new Map(Object.entries(init));
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
+};
+
+test("focusKey is per guide", () => {
+  assert.equal(focusKey("reds"), "wfg.focus.reds");
+  assert.equal(focusKey("whites"), "wfg.focus.whites");
+});
+
+test("migrateFocusKey moves the round 1 key to wfg.focus.reds once", () => {
+  const s = memStorage({ "wfg.focus": "barolo,burgundy" });
+  migrateFocusKey(s);
+  assert.equal(s.getItem("wfg.focus"), null);
+  assert.equal(s.getItem("wfg.focus.reds"), "barolo,burgundy");
+});
+
+test("migrateFocusKey never overwrites a newer reds key", () => {
+  const s = memStorage({ "wfg.focus": "barolo", "wfg.focus.reds": "bordeaux" });
+  migrateFocusKey(s);
+  assert.equal(s.getItem("wfg.focus.reds"), "bordeaux");
+  assert.equal(s.getItem("wfg.focus"), null);
+});
+
+test("migrateFocusKey tolerates missing or throwing storage", () => {
+  migrateFocusKey(null);
+  migrateFocusKey({ getItem() { throw new Error("blocked"); } });
 });

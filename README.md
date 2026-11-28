@@ -1,6 +1,6 @@
 # Gary's Wine Field Guide
 
-A mobile-first, bilingual (English / 繁體中文) field guide to Old World red wines: a personality compass, sensory radar with a difference strip, aroma fingerprints, colour vs structure, and nine-field region profiles. Static files only; works offline after the first visit.
+A mobile-first, bilingual (English / 繁體中文) field guide to Old World red and white wines: personality compasses, sensory radars with a difference strip, aroma fingerprints, colour vs structure / sweetness, and nine-field profiles. Reds compares 6 regions; Whites compares 14 styles from 7 regions. Static files only; works offline after the first visit.
 
 Scores are illustrative 1–5 heuristics for representative styles, not measurements.
 
@@ -29,9 +29,10 @@ On an iPhone, a home-screen app keeps its own storage, separate from Safari: ope
 
 ## Edit content
 
-- Region scores, colours, stories, aromas: `data/reds.js`
-- Region profiles: `data/profiles/<region>.js`
-- Interface text: `data/ui-strings.js`
+- Reds: scores, colours, stories, aromas and chart words in `data/reds.js`; profiles in `data/profiles/<region>.js`
+- Whites: the same in `data/whites.js`; profiles in `data/profiles/whites/<style>.js`
+- Interface text shared by every guide: `data/ui-strings.js`. A guide can override any key in its own `ui` map.
+- Region colours: `css/tokens.css`. Whites colours apply only under `<html data-guide="whites">`. Any new palette must pass the colour-blind validator across all pairs before it ships.
 
 Every text is `{ en, zh }`. Run `npm run test:unit` after editing; the data checks catch missing translations or out-of-range scores.
 
@@ -46,12 +47,13 @@ Every text is `{ en, zh }`. Run `npm run test:unit` after editing; the data chec
 | Path | What |
 |---|---|
 | `index.html`, `js/app.js` | App shell and router |
-| `js/i18n.js`, `js/focus.js` | Language and shared region focus |
+| `js/i18n.js`, `js/focus.js` | Language, per-guide focus |
 | `js/charts/` | One module per chart |
 | `js/ui/` | Chips, focus bar, detail card, profiles |
-| `js/views/` | Guide pages |
+| `js/views/` | `guide.js` renders any guide; `soon.js` placeholders |
 | `data/` | All content |
-| `data/profiles/` | Region profile data |
+| `data/profiles/` | Profile data (`whites/` for the Whites guide) |
+| `tests/e2e/reds-visual.spec.mjs-snapshots/` | Reds screenshot baselines (macOS) |
 | `sw.js`, `manifest.webmanifest` | Offline support, home-screen app |
 | `scripts/` | Build utilities (bump-sw.mjs, sw-hash.mjs) |
 | `docs/plans/` | Design spec and implementation plan |

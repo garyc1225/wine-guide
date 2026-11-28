@@ -74,10 +74,54 @@ const regions = [
 
 const accentOf = (id) => regions.find((r) => r.id === id).accent;
 
+// Round 2 guide contract: every region is its own colour group and is drawn as a dot.
+const items = regions.map((r) => ({ ...r, short: r.name, group: r.id, mark: "dot" }));
+
 export const reds = {
   id: "reds",
   title: { en: "Old World Reds", zh: "舊世界紅酒" },
-  regions,
+  groups: items.map((r) => ({ id: r.id, name: { en: r.name, zh: r.zhName } })),
+  items,
+  radarDefault: ["barolo", "burgundy"],
+  ui: {
+    "compass.xLo": { en: "Delicate", zh: "柔美・細膩" },
+    "compass.xHi": { en: "Structured", zh: "強勁・結構" },
+    "compass.yHi": { en: "Cool · restrained", zh: "冷冽・克制・內斂" },
+    "compass.yLo": { en: "Warm · expressive", zh: "溫暖・成熟・奔放" },
+    "compass.position": { en: "Map position {x} structured · {y} cool (1–5)", zh: "座標 結構 {x} · 冷冽 {y}（1–5）" },
+    "colour.xHi": { en: "Dark", zh: "深" },
+    "colour.y": { en: "Tannin", zh: "單寧" },
+    "colour.yHi": { en: "High tannin", zh: "高單寧" },
+    "colour.yLo": { en: "Low", zh: "低" },
+    "colour.detail": { en: "Colour depth {d} / 5 · tannin {y} / 5", zh: "顏色深度 {d} / 5 · 單寧 {y} / 5" },
+  },
+  compass: {
+    ranges: "shown",
+    // Label placement per region, chosen to avoid collisions at these coordinates.
+    labels: {
+      barolo: { dx: -10, dy: -10, anchor: "end" },
+      barbaresco: { dx: 0, dy: 22, anchor: "middle" },
+      burgundy: { dx: 0, dy: -14, anchor: "middle" },
+      "north-rhone": { dx: -12, dy: 4, anchor: "end" },
+      "south-rhone": { dx: 0, dy: -14, anchor: "middle" },
+      bordeaux: { dx: 0, dy: 24, anchor: "middle" },
+    },
+  },
+  colourChart: {
+    layout: "scatter",
+    yAxis: "tannin",
+    edge: "#f3e6e2",
+    rowOrder: ["burgundy", "barbaresco", "barolo", "south-rhone", "bordeaux", "north-rhone"],
+    // Label offsets chosen to avoid overlaps at these coordinates.
+    labels: {
+      burgundy: { dx: 0, dy: 30 }, barbaresco: { dx: 0, dy: 30 }, barolo: { dx: 22, dy: -2, anchor: "start" },
+      "south-rhone": { dx: 0, dy: 30 }, bordeaux: { dx: 0, dy: 30 }, "north-rhone": { dx: 0, dy: -24 },
+    },
+  },
+  matrix: {
+    orientation: "items-as-columns",
+    abbr: { barolo: "BL", barbaresco: "BB", burgundy: "BU", "north-rhone": "NR", "south-rhone": "SR", bordeaux: "BX" },
+  },
   radarAxes: [
     { id: "tannin", label: { en: "Tannin", zh: "單寧" }, short: { en: "Tannin", zh: "單寧" } },
     { id: "acidity", label: { en: "Acidity", zh: "酸度" }, short: { en: "Acidity", zh: "酸度" } },

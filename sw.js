@@ -2,8 +2,8 @@
 // Publishing a site update requires bumping VERSION. Each version is cached atomically;
 // the browser picks up the new version when activation completes. Users see the update
 // after their next page reload (triggered by the controllerchange event in app.js).
-const VERSION = "wfg-v2";
-// assets-hash: 539a3bd06dc9
+const VERSION = "wfg-v3";
+// assets-hash: 01645b044a53
 const ASSETS = [
   "index.html",
   "manifest.webmanifest",
@@ -28,11 +28,27 @@ const ASSETS = [
   "js/charts/ringvenn.js",
   "js/charts/dotmatrix.js",
   "js/charts/swatches.js",
-  "js/views/reds.js",
+  "js/views/guide.js",
   "js/views/soon.js",
   "data/ui-strings.js",
   "data/reds.js",
   "data/reds-profiles.js",
+  "data/whites.js",
+  "data/whites-profiles.js",
+  "data/profiles/whites/chablis.js",
+  "data/profiles/whites/cote-de-beaune.js",
+  "data/profiles/whites/sancerre.js",
+  "data/profiles/whites/chenin.js",
+  "data/profiles/whites/pessac.js",
+  "data/profiles/whites/sauternes.js",
+  "data/profiles/whites/condrieu.js",
+  "data/profiles/whites/hermitage-blanc.js",
+  "data/profiles/whites/mosel-kabinett.js",
+  "data/profiles/whites/riesling-gg.js",
+  "data/profiles/whites/gruner.js",
+  "data/profiles/whites/austrian-riesling.js",
+  "data/profiles/whites/jura-ouille.js",
+  "data/profiles/whites/jura-voile.js",
   "data/profiles/barolo.js",
   "data/profiles/barbaresco.js",
   "data/profiles/burgundy.js",

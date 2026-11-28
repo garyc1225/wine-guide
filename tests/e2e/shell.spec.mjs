@@ -10,8 +10,8 @@ test("opens on the Reds guide in English", async ({ page }) => {
 
 test("unbuilt tabs show Coming soon", async ({ page }) => {
   await page.goto("./#/reds");
-  await page.locator(".tabbar [data-tab='whites']").click();
-  await expect(page).toHaveURL(/#\/whites/);
+  await page.locator(".tabbar [data-tab='burgundy']").click();
+  await expect(page).toHaveURL(/#\/burgundy/);
   await expect(page.locator(".soon h2")).toHaveText("Coming soon");
 });
 
@@ -43,7 +43,7 @@ test("Back restores focus from history", async ({ page }) => {
   await page.goBack();
   const hash = await page.evaluate(() => location.hash);
   expect(hash).toContain("focus=barolo");
-  const storedFocus = await page.evaluate(() => localStorage.getItem("wfg.focus"));
+  const storedFocus = await page.evaluate(() => localStorage.getItem("wfg.focus.reds"));
   expect(storedFocus).toBe("barolo");
 });
 
@@ -77,4 +77,19 @@ test("plain loads do not register service worker", async ({ page }) => {
   expect(hasController).toBe(false);
   const registrations = await page.evaluate(() => navigator.serviceWorker.getRegistrations());
   expect(registrations.length).toBe(0);
+});
+
+test("round 1 focus key migrates to the Reds guide", async ({ page }) => {
+  await page.goto("./#/reds");
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem("wfg.focus", "burgundy"); });
+  await page.goto("./#/reds/map");
+  await page.reload();
+  await expect(page.locator(".focus-bar .names")).toHaveText("Burgundy");
+  expect(await page.evaluate(() => localStorage.getItem("wfg.focus"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("wfg.focus.reds"))).toBe("burgundy");
+});
+
+test("the guide root carries data-guide", async ({ page }) => {
+  await page.goto("./#/reds");
+  await expect(page.locator("html")).toHaveAttribute("data-guide", "reds");
 });
