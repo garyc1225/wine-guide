@@ -84,3 +84,16 @@ test("the Burgundy guide works offline after one visit", async ({ page, context 
   await expect(page.locator(".lookup-list [role='option']")).toHaveCount(1);
   await context.setOffline(false);
 });
+
+test("the sensory explainer works offline", async ({ page, context }) => {
+  await page.goto("./?sw#/reds");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.goto("./?sw#/whites");
+  await expect(page.locator("#radar .traits .trait-row")).toHaveCount(4);
+  await page.locator("#radar details.sensory-explainer summary").click();
+  await expect(page.locator("#radar .interactions li")).toHaveCount(8);
+  await context.setOffline(false);
+});

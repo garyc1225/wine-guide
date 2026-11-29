@@ -197,3 +197,24 @@ table.visually-hidden { display: block; }
 /* Profile links */
 .plink { grid-column: 1 / -1; margin: 0; }
 .plink a { display: inline-flex; align-items: center; min-height: var(--tap); font: 600 var(--fs-small)/1.4 var(--sans); color: var(--accent); }
+
+/* Sensory explainer. The collapsed summary row uses whole-pixel heights so the
+   sections below keep their pixel alignment (their visual baselines stay valid). */
+.sensory-explainer { border-top: 1px solid var(--rule); margin-top: var(--s4); }
+.sensory-explainer > summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font: 600 var(--fs-body)/20px var(--serif); color: var(--accent); }
+.sensory-explainer h3 { font: 600 var(--fs-kicker)/1 var(--sans); letter-spacing: var(--track); text-transform: uppercase; color: var(--ink-3); margin: var(--s4) 0 var(--s2); }
+.axis-cards { display: grid; gap: var(--s3); }
+@media (min-width: 700px) { .axis-cards { grid-template-columns: 1fr 1fr; } }
+.axis-card { border: 1px solid var(--rule-soft); padding: var(--s3); }
+.axis-card h4 { font: 600 var(--fs-body)/1.2 var(--serif); margin: 0 0 var(--s2); }
+.axis-card dl { margin: 0; }
+.axis-card dt { font-size: 0.6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.axis-card dd { margin: 0 0 var(--s2); font-size: var(--fs-small); line-height: 1.4; }
+.interactions { padding-left: 1.2em; margin: 0; }
+.interactions li { font-size: var(--fs-small); line-height: 1.45; margin-bottom: var(--s2); }
+.balance { font: italic var(--fs-body)/1.45 var(--serif); color: var(--ink-2); }
+.explainer-link a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--accent); font-weight: 600; }
+.sensory-explainer > summary::-webkit-details-marker { display: none; }
+.sensory-explainer > summary { list-style: none; justify-content: space-between; gap: var(--s3); }
+.sensory-explainer > summary::after { content: "+" / ""; font: 600 20px/20px var(--sans); color: var(--ink-3); }
+.sensory-explainer[open] > summary::after { content: "−" / ""; }

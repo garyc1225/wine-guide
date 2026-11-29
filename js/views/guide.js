@@ -6,6 +6,7 @@ import { createDetail } from "../ui/detail.js";
 import { renderProfiles } from "../ui/profiles.js";
 import { renderCompass } from "../charts/compass.js";
 import { renderRadar } from "../charts/radar.js";
+import { renderExplainer } from "../ui/explainer.js";
 import { renderRingVenn } from "../charts/ringvenn.js";
 import { renderDotMatrix } from "../charts/dotmatrix.js";
 import { renderSwatches } from "../charts/swatches.js";
@@ -13,7 +14,7 @@ import { renderSwatches } from "../charts/swatches.js";
 // Chart modules per section; the same for every guide.
 const SECTION_CHARTS = {
   map: [renderCompass],
-  radar: [renderRadar],
+  radar: [renderRadar, renderExplainer],
   aroma: [renderRingVenn, renderDotMatrix],
   colour: [renderSwatches],
 };

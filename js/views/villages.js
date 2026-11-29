@@ -69,8 +69,9 @@ export function renderVillages(root, guide, { i18n: baseI18n, focus }) {
     const store = (() => { try { return localStorage; } catch { return null; } })();
     const sw = html("div", { class: "side-switch", role: "group" });
     const skip = html("p", { class: "note side-skip", hidden: true });
+    const why = html("p", { class: "note explainer-link" });
     const body = html("div", { class: "compare-body" });
-    container.append(sw, skip, body);
+    container.append(sw, skip, why, body);
     let side = readSide(location.hash, store);
     let data, radar, chips;
 
@@ -92,6 +93,8 @@ export function renderVillages(root, guide, { i18n: baseI18n, focus }) {
       skip.hidden = off.length === 0;
       skip.textContent = off.length ? fill(i18n.ui("side.skip"), { names: off.map((id) => vById[id].short).join(", ") }) : "";
     };
+
+    const drawWhy = () => clear(why).append(html("a", { href: `#/${side}/radar`, text: i18n.ui("explainer.link") }));
 
     function setSide(k) {
       side = k;
@@ -123,12 +126,13 @@ export function renderVillages(root, guide, { i18n: baseI18n, focus }) {
       linkSide(side);
       drawSwitch();
       drawSkip();
+      drawWhy();
     }
 
     build();
     return {
       update() { radar?.update(); chips.update(); drawSkip(); },
-      onLang() { drawSwitch(); radar?.update(); chips.update(); drawSkip(); },
+      onLang() { drawSwitch(); radar?.update(); chips.update(); drawSkip(); drawWhy(); },
       // Same-page navigation (section link, typed URL, Back): follow a valid URL side;
       // otherwise write the open side back into the URL (reds = no param).
       onRoute() {

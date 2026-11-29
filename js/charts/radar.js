@@ -3,6 +3,7 @@ import { radarPoint, polygonPoints } from "../geom.js";
 import { compareRadar, summarize, pickPair } from "../summary.js";
 import { mark, dataTable } from "./marks.js";
 import { diffStrip } from "./diffstrip.js";
+import { traitStrip } from "./traits.js";
 import { withFocusKept } from "../ui/keepfocus.js";
 import { fill } from "../i18n.js";
 
@@ -18,6 +19,7 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
   const shortAxisLabel = (id) => i18n.t(axes.find((a) => a.id === id).short);
   let local = [...data.radarDefault];
   let showTable = false;
+  let showFormula = false;
   // Burgundy colours the pair by role (first / second village): 12 villages can't each
   // have a colour-blind-safe hue. Reds and Whites colour by region group.
   const colourOf = (it, role) => (data.radarRoles ? `var(--c-role-${role})` : `var(--c-${it.group})`);
@@ -150,6 +152,8 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
           diffStrip({ rows, a, b, colourA: colourOf(a, "a"), colourB: colourOf(b, "b"), axisLabel, i18n, showTable, onToggleTable: () => { showTable = !showTable; draw(); } }),
         ].filter(Boolean)),
         html("p", { class: "callout radar-summary", text: summarize(rows, { a: a.short, b: b.short, labels, lang: i18n.getLang() }) }),
+        data.traits ? traitStrip({ guide: data, a, b, colourA: colourOf(a, "a"), colourB: colourOf(b, "b"), i18n,
+          showFormula, onToggle: () => { showFormula = !showFormula; draw(); } }) : null,
         showTable ? null : dataTable(document, `${a.short} ${i18n.ui("radar.vs")} ${b.short}`, ["", a.short, b.short],
           axes.map((ax, i) => [axisLabel(ax.id), a.radar[i], b.radar[i]]))
       ].filter(Boolean));

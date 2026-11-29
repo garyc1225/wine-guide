@@ -32,6 +32,7 @@ On an iPhone, a home-screen app keeps its own storage, separate from Safari: ope
 - Reds: scores, colours, stories, aromas and chart words in `data/reds.js`; profiles in `data/profiles/<region>.js`
 - Whites: the same in `data/whites.js`; profiles in `data/profiles/whites/<style>.js`
 - Burgundy: villages, Grands Crus, Premiers Crus and radar sides in `data/burgundy.js`; profiles in `data/profiles/burgundy/<village>.js`
+- Sensory explainer and derived traits: `data/sensory.js`, plus `traits`, `foodRules` and `exceptions` in `data/reds.js` and `data/whites.js`
 - Interface text shared by every guide: `data/ui-strings.js`. A guide can override any key in its own `ui` map.
 - Region colours: `css/tokens.css`. Whites colours apply only under `<html data-guide="whites">`. Any new palette must pass the colour-blind validator across all pairs before it ships.
 

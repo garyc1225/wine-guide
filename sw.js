@@ -2,8 +2,8 @@
 // Publishing a site update requires bumping VERSION. Each version is cached atomically;
 // the browser picks up the new version when activation completes. Users see the update
 // after their next page reload (triggered by the controllerchange event in app.js).
-const VERSION = "wfg-v4";
-// assets-hash: c66d21ac6384
+const VERSION = "wfg-v5";
+// assets-hash: c8e497ef70a7
 const ASSETS = [
   "index.html",
   "manifest.webmanifest",
@@ -17,6 +17,7 @@ const ASSETS = [
   "js/summary.js",
   "js/search.js",
   "js/sides.js",
+  "js/traits.js",
   "js/svg.js",
   "js/ui/chips.js",
   "js/ui/focusbar.js",
@@ -25,10 +26,12 @@ const ASSETS = [
   "js/ui/profiles.js",
   "js/ui/villageprofiles.js",
   "js/ui/lookup.js",
+  "js/ui/explainer.js",
   "js/charts/marks.js",
   "js/charts/compass.js",
   "js/charts/radar.js",
   "js/charts/diffstrip.js",
+  "js/charts/traits.js",
   "js/charts/ringvenn.js",
   "js/charts/dotmatrix.js",
   "js/charts/swatches.js",
@@ -44,6 +47,7 @@ const ASSETS = [
   "data/whites-profiles.js",
   "data/burgundy.js",
   "data/burgundy-profiles.js",
+  "data/sensory.js",
   "data/profiles/burgundy/gevrey.js",
   "data/profiles/burgundy/morey.js",
   "data/profiles/burgundy/chambolle.js",

@@ -115,3 +115,20 @@
 .crosssection .band.is-gc { font-weight: 700; fill: var(--accent); letter-spacing: .06em; text-transform: uppercase; }
 :lang(zh) .crosssection .band.is-gc { letter-spacing: 0; }
 @media (min-width: 700px) { .crosssection > svg { max-width: 560px; margin-inline: auto; } }
+
+/* Derived traits strip. Line boxes and the track use whole-pixel heights so the
+   sections below keep their pixel alignment (their visual baselines stay valid). */
+.traits { margin-top: var(--s5); border-top: 1px solid var(--rule); padding-top: var(--s4); }
+.traits-title { font: 600 var(--fs-kicker)/1 var(--sans); letter-spacing: var(--track); text-transform: uppercase; color: var(--accent); margin: 0 0 var(--s3); }
+.trait-row { padding: var(--s2) 0 var(--s3); border-bottom: 1px solid var(--rule-soft); }
+.trait-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s3); align-items: baseline; }
+.trait-label { font: 600 var(--fs-body)/20px var(--serif); }
+.trait-values { font-size: var(--fs-small); line-height: 18px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chart .trait-track { display: block; width: 100%; max-width: 360px; height: 28px; margin: var(--s1) 0; }
+.trait-track .grid { stroke: var(--rule); }
+.trait-track .dot-a { fill: var(--c); }
+.trait-track .dot-b { fill: var(--paper); stroke: var(--c); stroke-width: 2; }
+.trait-reason, .trait-formula, .trait-food { font-size: var(--fs-small); line-height: 18px; margin: 0 0 var(--s1); color: var(--ink-2); }
+.trait-formula { font-family: var(--sans); color: var(--ink-3); }
+.traits-toggle { margin: var(--s3) 0; }
+.traits-sub { font: 600 var(--fs-kicker)/1 var(--sans); letter-spacing: var(--track); text-transform: uppercase; color: var(--ink-3); margin: var(--s3) 0 var(--s2); }
