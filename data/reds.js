@@ -1,6 +1,8 @@
 // Old World Reds — core content. Scores are illustrative ordinal heuristics (1–5),
 // not measurements. Source: wine-cheatsheet-handoff.md, with the three radar
-// corrections approved in the round 1 design (§6.7).
+// corrections approved in the round 1 design (§6.7). Round 4 split Bordeaux into its
+// two banks and added two Tuscan Sangioveses (round 4 design §2); map positions for
+// those four are the design's values, un-nudged.
 import { redsProfiles } from "./reds-profiles.js";
 
 const regions = [
@@ -60,28 +62,71 @@ const regions = [
       transparency: { en: "Moderately translucent", zh: "中等透光" } },
   },
   {
-    id: "bordeaux", name: "Bordeaux", zhName: "波爾多",
-    grape: { en: "Cabernet Sauvignon / Merlot blends", zh: "卡本內蘇維濃／梅洛混釀" },
+    id: "left-bank", name: "Bordeaux Left Bank", short: "Left Bank", zhName: "波爾多左岸", group: "bordeaux",
+    grape: { en: "Cabernet Sauvignon-led blend", zh: "以卡本內蘇維濃為主的混釀" },
     persona: { en: "The Elite Diplomat", zh: "菁英外交官" },
     impression: { en: "Power within order", zh: "秩序中的力量" },
-    aromas: { en: "Blackcurrant, black plum, cedar, graphite, tobacco", zh: "黑醋栗、黑李子、雪松、石墨、菸草" },
-    radar: [4, 4, 4, 3, 2, 4, 3, 3], map: [4.4, 2.8], accent: "#295796",
+    aromas: { en: "Blackcurrant, cedar, graphite, tobacco", zh: "黑醋栗、雪松、石墨、菸草" },
+    radar: [4, 4, 4, 3, 2, 4, 3, 3], map: [4.5, 3.0], accent: "#295796",
     colour: { core: "#4b1028", rim: "#862d48", depth: 4.2,
       label: { en: "Deep ruby", zh: "深寶石紅" },
       transparency: { en: "Less translucent", zh: "較低透光" } },
+  },
+  {
+    id: "right-bank", name: "Bordeaux Right Bank", short: "Right Bank", zhName: "波爾多右岸", group: "bordeaux", mark: "ring",
+    grape: { en: "Merlot-led blend", zh: "以梅洛為主的混釀" },
+    persona: { en: "The Velvet Host", zh: "絲絨般的東道主" },
+    impression: { en: "Generosity within polish", zh: "圓潤中的講究" },
+    aromas: { en: "Black plum, black cherry, truffle, cocoa", zh: "黑李子、黑櫻桃、松露、可可" },
+    radar: [3, 3, 4, 4, 2, 3, 4, 2], map: [3.3, 2.2], accent: "#295796",
+    colour: { core: "#5a1230", rim: "#933650", depth: 3.9,
+      label: { en: "Deep ruby-plum", zh: "深寶石紅帶紫" },
+      transparency: { en: "Less translucent", zh: "較低透光" } },
+  },
+  {
+    id: "chianti", name: "Chianti Classico", zhName: "經典奇揚地", group: "tuscany",
+    grape: { en: "Sangiovese", zh: "山吉歐維榭" },
+    persona: { en: "The Lively Storyteller", zh: "健談的說書人" },
+    impression: { en: "Brightness within savour", zh: "鹹鮮中的明亮" },
+    aromas: { en: "Sour cherry, violet, dried herbs, tomato leaf, leather", zh: "酸櫻桃、紫羅蘭、乾燥香草、番茄葉、皮革" },
+    radar: [3, 5, 3, 3, 3, 4, 3, 2], map: [2.4, 2.6], accent: "#862d61",
+    colour: { core: "#9a2a36", rim: "#cf7a66", depth: 2.4,
+      label: { en: "Ruby, garnet rim", zh: "寶石紅，邊緣帶石榴紅" },
+      transparency: { en: "Moderately translucent", zh: "中等透光" } },
+  },
+  {
+    id: "brunello", name: "Brunello di Montalcino", short: "Brunello", zhName: "蒙塔奇諾布魯內洛", group: "tuscany", mark: "ring",
+    grape: { en: "Sangiovese", zh: "山吉歐維榭" },
+    persona: { en: "The Tuscan Patriarch", zh: "托斯卡尼大家長" },
+    impression: { en: "Warmth within gravity", zh: "厚重中的溫暖" },
+    aromas: { en: "Dried cherry, leather, tobacco, balsamic, dried herbs", zh: "櫻桃乾、皮革、菸草、巴薩米克醋、乾燥香草" },
+    radar: [4, 5, 4, 4, 2, 4, 3, 3], map: [4.0, 2.3], accent: "#862d61",
+    colour: { core: "#8a2732", rim: "#c4775c", depth: 2.9,
+      label: { en: "Ruby-garnet; orange rim with age", zh: "寶石紅帶石榴紅，陳年後邊緣轉橘" },
+      transparency: { en: "Moderately translucent", zh: "中等透光" } },
   },
 ].map((r) => ({ ...r, profile: redsProfiles[r.id] }));
 
 const accentOf = (id) => regions.find((r) => r.id === id).accent;
 
-// Round 2 guide contract: every region is its own colour group and is drawn as a dot.
-const items = regions.map((r) => ({ ...r, short: r.name, group: r.id, mark: "dot" }));
+// Guide contract: a region is its own colour group, drawn as a dot and labelled by its
+// name, unless it says otherwise. The two banks share Bordeaux's colour and the two
+// Sangioveses share Tuscany's; the second of each pair is drawn as a ring.
+const items = regions.map((r) => ({ ...r, short: r.short ?? r.name, group: r.group ?? r.id, mark: r.mark ?? "dot" }));
+const own = (id) => { const r = items.find((it) => it.id === id); return { id, name: { en: r.name, zh: r.zhName } }; };
 
 export const reds = {
   id: "reds",
   title: { en: "Old World Reds", zh: "舊世界紅酒" },
-  groups: items.map((r) => ({ id: r.id, name: { en: r.name, zh: r.zhName } })),
+  // Seven colour groups, in order of first appearance.
+  groups: [
+    own("barolo"), own("barbaresco"), own("burgundy"), own("north-rhone"), own("south-rhone"),
+    { id: "bordeaux", name: { en: "Bordeaux", zh: "波爾多" } },
+    { id: "tuscany", name: { en: "Tuscany", zh: "托斯卡尼" } },
+  ],
   items,
+  // Nine chips under seven headings would be mostly headings: keep chips and pickers flat.
+  legend: "flat",
   radarDefault: ["barolo", "burgundy"],
   ui: {
     "compass.xLo": { en: "Delicate", zh: "柔美・細膩" },
@@ -104,23 +149,30 @@ export const reds = {
       burgundy: { dx: 0, dy: -14, anchor: "middle" },
       "north-rhone": { dx: -12, dy: 4, anchor: "end" },
       "south-rhone": { dx: 0, dy: -14, anchor: "middle" },
-      bordeaux: { dx: 0, dy: 24, anchor: "middle" },
+      "left-bank": { dx: 0, dy: 22, anchor: "middle" },
+      "right-bank": { dx: -11, dy: 4, anchor: "end" },
+      chianti: { dx: -11, dy: 4, anchor: "end" },
+      brunello: { dx: 0, dy: 22, anchor: "middle" },
     },
   },
   colourChart: {
     layout: "scatter",
     yAxis: "tannin",
     edge: "#f3e6e2",
-    rowOrder: ["burgundy", "barbaresco", "barolo", "south-rhone", "bordeaux", "north-rhone"],
+    // Pale → dark by colour depth.
+    rowOrder: ["burgundy", "barbaresco", "barolo", "chianti", "brunello", "south-rhone", "right-bank", "left-bank", "north-rhone"],
     // Label offsets chosen to avoid overlaps at these coordinates.
     labels: {
-      burgundy: { dx: 0, dy: 30 }, barbaresco: { dx: 0, dy: 30 }, barolo: { dx: 22, dy: -2, anchor: "start" },
-      "south-rhone": { dx: 0, dy: 30 }, bordeaux: { dx: 0, dy: 30 }, "north-rhone": { dx: 0, dy: -24 },
+      burgundy: { dx: 0, dy: 30 }, barbaresco: { dx: 25, dy: 30, anchor: "end" }, barolo: { dx: 22, dy: -2, anchor: "start" },
+      chianti: { dx: -19, dy: 8, anchor: "end" }, brunello: { dx: 0, dy: -24 },
+      "south-rhone": { dx: -5, dy: 30 }, "right-bank": { dx: -2, dy: 30, anchor: "start" },
+      "left-bank": { dx: 0, dy: -24 }, "north-rhone": { dx: 50, dy: 30, anchor: "end" },
     },
   },
   matrix: {
     orientation: "items-as-columns",
-    abbr: { barolo: "BL", barbaresco: "BB", burgundy: "BU", "north-rhone": "NR", "south-rhone": "SR", bordeaux: "BX" },
+    abbr: { barolo: "BL", barbaresco: "BB", burgundy: "BU", "north-rhone": "NR", "south-rhone": "SR",
+      "left-bank": "LB", "right-bank": "RB", chianti: "CC", brunello: "BN" },
   },
   radarAxes: [
     { id: "tannin", label: { en: "Tannin", zh: "單寧" }, short: { en: "Tannin", zh: "單寧" } },
@@ -160,6 +212,7 @@ export const reds = {
   ],
   exceptions: [
     { items: ["burgundy"], text: { en: "Grand Cru Burgundy ages for decades on acidity and concentration; the score reflects typical village wine.", zh: "特級園勃根地憑酸度與濃縮度可陳放數十年；此分數反映一般村莊級酒款。" } },
+    { items: ["chianti"], text: { en: "High acidity lifts Chianti Classico's ageing score, but most Annata is ready on release and best within about ten years; Riserva and Gran Selezione keep longer.", zh: "高酸度拉高了經典奇揚地的陳年分數，但多數 Annata 上市即可飲用，宜在十年左右內喝完；Riserva 與 Gran Selezione 可陳放更久。" } },
   ],
   quadrants: {
     tl: { en: "The Romantics", zh: "浪漫派" },
@@ -180,29 +233,41 @@ export const reds = {
       label: { en: "Sun vs shade", zh: "陽光與陰影" },
       callout: { en: "Same river, different sun: the north is Syrah-led, savoury and peppery; the south is Grenache-led, warm, ripe and herbal.",
                  zh: "同一條河、不同陽光：北部以希哈為主，鹹鮮帶胡椒；南部以格那希為主，溫暖熟美、帶草本氣息。" } },
-    { id: "two-structures", focus: ["barolo", "bordeaux"],
+    { id: "two-structures", focus: ["barolo", "left-bank"],
       label: { en: "Two kinds of structure", zh: "兩種結構" },
-      callout: { en: "Two kinds of grip: Barolo's structure is tannin and acidity in a pale wine; Bordeaux's is dense, dark-fruited tannin in a deep-coloured one.",
-                 zh: "兩種結構：Barolo 是淺色酒中的單寧與酸度；波爾多則是深色酒中濃密、帶黑色果香的單寧。" } },
+      callout: { en: "Two kinds of grip: Barolo's structure is tannin and acidity in a pale wine; Left Bank Bordeaux's is dense, dark-fruited tannin in a deep-coloured one.",
+                 zh: "兩種結構：Barolo 是淺色酒中的單寧與酸度；波爾多左岸則是深色酒中濃密、帶黑色果香的單寧。" } },
+    { id: "two-banks", focus: ["left-bank", "right-bank"],
+      label: { en: "Two banks", zh: "左岸與右岸" },
+      callout: { en: "One region, two soils: the Left Bank's gravel suits Cabernet Sauvignon, giving firmer, cedary wines; the Right Bank's clay and limestone suit Merlot, giving rounder, plummier ones.",
+                 zh: "同一產區、兩種土壤：左岸的礫石適合卡本內蘇維濃，酒款較堅實、帶雪松氣息；右岸的黏土與石灰岩適合梅洛，酒款較圓潤、帶李子果香。" } },
+    { id: "sangiovese", focus: ["chianti", "brunello"],
+      label: { en: "Sangiovese, twice", zh: "山吉歐維榭的兩種樣貌" },
+      callout: { en: "Same grape, two expressions: Chianti Classico is brighter and lighter; Brunello is riper, fuller and aged longer before release.",
+                 zh: "同一品種、兩種表現：Chianti Classico 較明亮輕盈；Brunello 較熟美、酒體較飽滿，上市前的陳年時間也較長。" } },
   ],
-  radarPresets: [["barolo", "burgundy"], ["north-rhone", "south-rhone"], ["barolo", "bordeaux"]],
+  radarPresets: [["barolo", "burgundy"], ["north-rhone", "south-rhone"], ["left-bank", "right-bank"], ["chianti", "brunello"]],
+  // Columns follow the item order: BL BB BU NR SR LB RB CC BN.
   aromas: [
-    { id: "rose", label: { en: "Rose", zh: "玫瑰" }, values: [3, 3, 2, 1, 1, 0] },
-    { id: "violet", label: { en: "Violet", zh: "紫羅蘭" }, values: [2, 3, 1, 3, 1, 2] },
-    { id: "red-fruit", label: { en: "Red fruit", zh: "紅色果實" }, values: [3, 3, 3, 1, 3, 1] },
-    { id: "black-fruit", label: { en: "Black fruit", zh: "黑色果實" }, values: [1, 1, 1, 3, 2, 3] },
-    { id: "mushroom", label: { en: "Mushroom / truffle", zh: "蘑菇／松露" }, values: [3, 2, 3, 1, 1, 2] },
-    { id: "leather", label: { en: "Leather", zh: "皮革" }, values: [3, 2, 1, 2, 2, 2] },
-    { id: "tar", label: { en: "Tar", zh: "焦油" }, values: [3, 2, 0, 1, 0, 0] },
-    { id: "pepper", label: { en: "Black pepper", zh: "黑胡椒" }, values: [1, 1, 1, 3, 2, 1] },
-    { id: "smoke", label: { en: "Smoke / cured meat", zh: "煙燻／肉香" }, values: [1, 1, 1, 3, 1, 1] },
-    { id: "herbs", label: { en: "Mediterranean herbs", zh: "地中海草本" }, values: [1, 1, 0, 1, 3, 1] },
-    { id: "liquorice", label: { en: "Liquorice", zh: "甘草" }, values: [2, 2, 0, 2, 3, 2] },
-    { id: "cedar", label: { en: "Cedar / graphite", zh: "雪松／石墨" }, values: [1, 1, 0, 1, 0, 3] },
+    { id: "rose", label: { en: "Rose", zh: "玫瑰" }, values: [3, 3, 2, 1, 1, 0, 0, 1, 1] },
+    { id: "violet", label: { en: "Violet", zh: "紫羅蘭" }, values: [2, 3, 1, 3, 1, 2, 2, 2, 1] },
+    { id: "red-fruit", label: { en: "Red fruit", zh: "紅色果實" }, values: [3, 3, 3, 1, 3, 1, 1, 3, 3] },
+    { id: "sour-cherry", label: { en: "Sour cherry", zh: "酸櫻桃" }, values: [3, 2, 1, 0, 0, 0, 0, 3, 3] },
+    { id: "black-fruit", label: { en: "Black fruit", zh: "黑色果實" }, values: [1, 1, 1, 3, 2, 3, 3, 1, 2] },
+    { id: "plum", label: { en: "Plum", zh: "李子" }, values: [1, 1, 0, 1, 3, 2, 3, 1, 2] },
+    { id: "mushroom", label: { en: "Mushroom / truffle", zh: "蘑菇／松露" }, values: [3, 2, 3, 1, 1, 2, 3, 1, 2] },
+    { id: "leather", label: { en: "Leather", zh: "皮革" }, values: [3, 2, 1, 2, 2, 2, 2, 2, 3] },
+    { id: "tar", label: { en: "Tar", zh: "焦油" }, values: [3, 2, 0, 1, 0, 0, 0, 0, 1] },
+    { id: "pepper", label: { en: "Black pepper", zh: "黑胡椒" }, values: [1, 1, 1, 3, 2, 1, 0, 1, 1] },
+    { id: "smoke", label: { en: "Smoke / cured meat", zh: "煙燻／肉香" }, values: [1, 1, 1, 3, 1, 1, 1, 0, 1] },
+    { id: "herbs", label: { en: "Mediterranean herbs", zh: "地中海草本" }, values: [1, 1, 0, 1, 3, 1, 0, 2, 2] },
+    { id: "liquorice", label: { en: "Liquorice", zh: "甘草" }, values: [2, 2, 0, 2, 3, 2, 2, 1, 2] },
+    { id: "cedar", label: { en: "Cedar / graphite", zh: "雪松／石墨" }, values: [1, 1, 0, 1, 0, 3, 1, 0, 1] },
   ],
   signatureAromas: {
     barolo: "tar", barbaresco: "violet", burgundy: "red-fruit",
-    "north-rhone": "pepper", "south-rhone": "herbs", bordeaux: "cedar",
+    "north-rhone": "pepper", "south-rhone": "herbs",
+    "left-bank": "cedar", "right-bank": "plum", chianti: "sour-cherry", brunello: "leather",
   },
   venn: {
     sets: [
@@ -223,12 +288,12 @@ export const reds = {
             zh: "記憶輔助，非嚴格集合：不在圈內的香氣，仍可能出現在該酒中。" },
   },
   mnemonic: {
-    en: "Tar → Piedmont · red berries + forest floor → Burgundy · black pepper + black olive → Northern Rhône · Mediterranean herbs → Southern Rhône · cedar + graphite → Bordeaux",
-    zh: "焦油 → 皮蒙特；紅色莓果＋森林地表 → 勃根地；黑胡椒＋黑橄欖 → 北隆河；地中海草本 → 南隆河；雪松＋石墨 → 波爾多",
+    en: "Tar → Piedmont · red berries + forest floor → Burgundy · black pepper + black olive → Northern Rhône · Mediterranean herbs → Southern Rhône · cedar + graphite → Left Bank · plum + truffle → Right Bank · sour cherry + dried herbs → Tuscany",
+    zh: "焦油 → 皮蒙特；紅色莓果＋森林地表 → 勃根地；黑胡椒＋黑橄欖 → 北隆河；地中海草本 → 南隆河；雪松＋石墨 → 左岸；李子＋松露 → 右岸；酸櫻桃＋乾燥香草 → 托斯卡尼",
   },
   sections: {
     map: { kicker: { en: "01 · Personality compass", zh: "01 · 性格羅盤" },
-      title: { en: "Six regions, one glass", zh: "六個產區，一杯之中" },
+      title: { en: "Nine reds, one glass", zh: "九款紅酒，一杯之中" },
       takeaway: { en: "Where each classic red sits between delicate and structured, warm and restrained.", zh: "每款經典紅酒在「柔美—強勁」與「溫暖—內斂」之間的位置。" } },
     radar: { kicker: { en: "02 · Sensory profile", zh: "02 · 感官輪廓" },
       title: { en: "Shape, then the gaps", zh: "先看輪廓，再看差異" },

@@ -110,3 +110,19 @@ test("the active option scrolls into view", async ({ page }) => {
   });
   expect(inside).toBe(true);
 });
+
+test("round 4: the lookup finds Les Clos and Pouilly", async ({ page }) => {
+  await input(page).fill("les clos");
+  await expect(options(page).first()).toContainText("Les Clos");
+  await expect(options(page).first()).toContainText("Grand Cru · Chablis");
+  await options(page).first().click();
+  await expect(page.locator(".detail h3")).toHaveText("Les Clos");
+  await expect(page.locator(".detail .detail-kicker")).toHaveText("Grand Cru · Chablis · White");
+  await expect(page.locator("#station-chablis")).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await input(page).fill("pouilly");
+  await expect(options(page)).toHaveCount(1);
+  await expect(options(page).first()).toContainText("Pouilly-Fuissé");
+  await options(page).first().click();
+  await expect(page.locator(".detail h3")).toHaveText("Pouilly-Fuissé");
+});

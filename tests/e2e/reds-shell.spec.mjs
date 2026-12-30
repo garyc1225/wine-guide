@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test("five sections with titles and section tabs", async ({ page }) => {
   await expect(page.locator(".guide-title")).toHaveText("Old World Reds");
   await expect(page.locator(".section")).toHaveCount(5);
-  await expect(page.locator("#map h2")).toHaveText("Six regions, one glass");
+  await expect(page.locator("#map h2")).toHaveText("Nine reds, one glass");
   await expect(page.locator(".section-tabs a")).toHaveText(["Map", "Radar", "Aroma", "Colour", "Regions"]);
 });
 
@@ -26,10 +26,33 @@ test("chips set shared focus, show the focus bar, and write the URL", async ({ p
   await expect(page).not.toHaveURL(/focus=/);
 });
 
-test("a focus URL reproduces the selection", async ({ page }) => {
-  await page.goto("./#/reds?focus=burgundy,bordeaux");
+test("nine chips in one flat row; the second of each pair is a ring", async ({ page }) => {
+  await expect(page.locator("#map .chips.is-grouped")).toHaveCount(0);
+  await expect(page.locator("#map .chips .group-chip")).toHaveCount(0);
+  await expect(page.locator("#map .chips [data-region]")).toHaveCount(9);
+  await expect(page.locator("#map .chips [data-region] .name")).toHaveText(
+    ["Barolo", "Barbaresco", "Burgundy", "Northern Rhône", "Southern Rhône", "Left Bank", "Right Bank", "Chianti Classico", "Brunello"]);
+  for (const id of ["right-bank", "brunello"]) await expect(page.locator(`#map .chips [data-region='${id}'] .dot`)).toHaveClass(/is-ring/);
+  for (const id of ["left-bank", "chianti", "barolo"]) await expect(page.locator(`#map .chips [data-region='${id}'] .dot`)).not.toHaveClass(/is-ring/);
+  // a pair shares its group's colour
+  const chipColour = (id) => page.locator(`#map .chips [data-region='${id}']`).evaluate((n) => n.style.getPropertyValue("--chip-c"));
+  expect(await chipColour("left-bank")).toBe("var(--c-bordeaux)");
+  expect(await chipColour("right-bank")).toBe("var(--c-bordeaux)");
+  expect(await chipColour("chianti")).toBe("var(--c-tuscany)");
+  expect(await chipColour("brunello")).toBe("var(--c-tuscany)");
+});
+
+test("a focus naming the removed bordeaux id is dropped silently", async ({ page }) => {
+  await page.goto("./#/reds?focus=bordeaux,barolo");
   await page.reload();
-  await expect(page.locator(".focus-bar .names")).toHaveText("Burgundy · Bordeaux");
+  await expect(page.locator(".focus-bar .names")).toHaveText("Barolo");
+  await expect(page.locator("#map .compass .mark")).toHaveCount(9);
+});
+
+test("a focus URL reproduces the selection", async ({ page }) => {
+  await page.goto("./#/reds?focus=burgundy,left-bank");
+  await page.reload();
+  await expect(page.locator(".focus-bar .names")).toHaveText("Burgundy · Left Bank");
 });
 
 test("profiles expand with all nine fields", async ({ page }) => {
@@ -43,7 +66,7 @@ test("profiles expand with all nine fields", async ({ page }) => {
 test("language switch updates guide text in place", async ({ page }) => {
   await page.locator("#lang-toggle").click();
   await expect(page.locator(".guide-title")).toHaveText("舊世界紅酒");
-  await expect(page.locator("#map h2")).toHaveText("六個產區，一杯之中");
+  await expect(page.locator("#map h2")).toHaveText("九款紅酒，一杯之中");
   await expect(page.locator("#map .chips [data-region='north-rhone'] .zh-name")).toHaveText("北隆河");
   await expect(page.locator(".section-tabs a")).toHaveText(["地圖", "雷達", "香氣", "色澤", "產區"]);
 });
@@ -116,7 +139,7 @@ test("first-render chart error is isolated: one chart fails, rest of page works"
   await page.goto("./#/reds");
   await expect(page.locator("#colour .chart-error")).toBeVisible();
   await expect(page.locator("#colour .chart-error")).toHaveText("This chart couldn't be drawn.");
-  await expect(page.locator("#map .compass .mark")).toHaveCount(6);
+  await expect(page.locator("#map .compass .mark")).toHaveCount(9);
 });
 
 test("detail card stays open and re-renders on language switch", async ({ page }) => {

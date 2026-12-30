@@ -1,10 +1,16 @@
-// Burgundy, village by village (round 3). Côte d'Or only: 14 villages north → south,
-// all 32 Grands Crus, key Premiers Crus. Scores are illustrative 1–5 heuristics.
+// Burgundy, village by village (round 3; widened in round 4). 18 villages north → south:
+// Chablis, the 14 Côte d'Or villages, then three Mâconnais appellations. All 32 Côte d'Or
+// Grands Crus plus the seven climats of Chablis Grand Cru (one appellation, listed as seven
+// entries flagged `climat: true`), and key Premiers Crus. Scores are illustrative 1–5 heuristics.
 import { burgundyProfiles } from "./burgundy-profiles.js";
 
 const bi = (en, zh) => ({ en, zh });
 
 const villages = [
+  { id: "chablis", name: "Chablis", short: "Chablis", zhName: "夏布利", group: "chablis", known: "white",
+    character: bi("Steel, chalk and oyster shell", "鋼鐵、白堊與牡蠣殼"),
+    summary: bi("Burgundy's northern outpost, well away from the Côte d'Or: lean, mineral Chardonnay with little or no new oak, and one Grand Cru slope of seven climats.", "勃根地最北的產區，遠離金丘：精瘦、礦物感鮮明的夏多內，很少或完全不用新桶；一片特級園坡地分為七個克里瑪。"),
+    radar: { whites: [2, 5, 5, 1, 1, 4, 2, 3] } },
   { id: "gevrey", name: "Gevrey-Chambertin", short: "Gevrey", zhName: "哲維瑞-香貝丹", group: "nuits", known: "red",
     character: bi("Power, dark fruit, iron", "力量、黑色果實、鐵質"),
     summary: bi("The Côte de Nuits' biggest red village: structured, dark-fruited and long-lived, with nine Grands Crus.", "夜丘最大的紅酒村：結構扎實、黑色果香、耐陳，擁有九個特級園。"),
@@ -61,11 +67,33 @@ const villages = [
     character: bi("Rustic, firm, value", "質樸、結實、物有所值"),
     summary: bi("Near the southern end of the Côte de Beaune: firm, rustic reds at friendly prices.", "鄰近伯恩丘南端：結實、質樸的紅酒，價格親民。"),
     radar: { reds: [3, 4, 2, 3, 4, 2, 2, 2] } },
+  { id: "pouilly-fuisse", name: "Pouilly-Fuissé", short: "Pouilly-Fuissé", zhName: "普依-富塞", group: "maconnais", known: "white",
+    character: bi("Ripe, rounded, the Mâconnais' best", "熟美圓潤，馬貢內之最"),
+    summary: bi("The Mâconnais' top appellation: ripe, full Chardonnay from four communes around the rocks of Solutré and Vergisson, with Premiers Crus since the 2020 vintage.", "馬貢內最頂尖的產區：熟美飽滿的夏多內，來自 Solutré 與 Vergisson 兩座巨岩周圍的四個村莊；自 2020 年份起有一級園。"),
+    radar: { whites: [4, 3, 3, 3, 3, 3, 3, 3] } },
+  { id: "saint-veran", name: "Saint-Véran", short: "Saint-Véran", zhName: "聖維宏", group: "maconnais", known: "white",
+    character: bi("Pouilly-Fuissé's lighter neighbour, good value", "普依-富塞較輕盈的鄰居，物有所值"),
+    summary: bi("Chardonnay from either side of Pouilly-Fuissé: fresher, lighter and cheaper, with no Premier Cru.", "產自普依-富塞南北兩側的夏多內：較清新、輕盈，價格也較低；沒有一級園。"),
+    radar: { whites: [3, 3, 3, 2, 2, 3, 2, 2] } },
+  { id: "macon-villages", name: "Mâcon-Villages", short: "Mâcon-Villages", zhName: "馬貢村莊", group: "maconnais", known: "white",
+    character: bi("Fresh, fruity, everyday Chardonnay", "清新、果香、日常夏多內"),
+    summary: bi("The Mâconnais' broad white appellation: simple, fruity, mostly unoaked Chardonnay to drink young, and Burgundy's best-value white.", "馬貢內範圍最廣的白酒產區：簡單、果香、多半不過桶的夏多內，宜年輕飲用，是勃根地最划算的白酒。"),
+    radar: { whites: [3, 3, 2, 1, 1, 3, 2, 1] } },
 ].map((x) => ({ ...x, mark: "dot", profile: burgundyProfiles[x.id] }));
 
-const gc = (id, name, villages, colour, note, zh) => ({ id, name, ...(zh ? { zh } : {}), villages, colour, note });
+// Optional trailing options object: `{ climat: true }` marks a climat of a single Grand Cru
+// appellation (Chablis Grand Cru) rather than a Grand Cru appellation of its own.
+const gc = (id, name, villages, colour, note, zh, opts = {}) => ({ id, name, ...(zh ? { zh } : {}), villages, colour, note, ...opts });
+const climat = (id, name, note) => gc(id, name, ["chablis"], "white", note, undefined, { climat: true });
 
 const grandsCrus = [
+  climat("chablis-les-clos", "Les Clos", bi("Chablis Grand Cru climat: the largest and most famous; powerful, firmly mineral, the longest-lived", "Chablis 特級園克里瑪：面積最大、名氣最響；強勁、礦物感紮實，最耐陳")),
+  climat("chablis-vaudesir", "Vaudésir", bi("Chablis Grand Cru climat: a small side valley in the slope; floral, fine, elegant", "Chablis 特級園克里瑪：坡地上的一道小谷地；花香、細緻、優雅")),
+  climat("chablis-valmur", "Valmur", bi("Chablis Grand Cru climat: next to Les Clos; firm and mineral, needs time", "Chablis 特級園克里瑪：緊鄰 Les Clos；結實、礦物感，需要時間")),
+  climat("chablis-les-preuses", "Les Preuses", bi("Chablis Grand Cru climat: at the north-west end by Bougros; ripe, round and full", "Chablis 特級園克里瑪：位於西北端、鄰近 Bougros；熟美、圓潤、飽滿")),
+  climat("chablis-bougros", "Bougros", bi("Chablis Grand Cru climat: the north-western end of the slope; broad and sturdy rather than fine", "Chablis 特級園克里瑪：坡地的西北端；寬厚結實，細緻稍遜")),
+  climat("chablis-blanchot", "Blanchot", bi("Chablis Grand Cru climat: the south-eastern end of the slope; the lightest and most floral", "Chablis 特級園克里瑪：坡地的東南端；最輕盈、花香最明顯")),
+  climat("chablis-grenouilles", "Grenouilles", bi("Chablis Grand Cru climat: the smallest, low on the slope by the river; aromatic and racy", "Chablis 特級園克里瑪：面積最小，位於坡底近河處；香氣奔放、酸度明快")),
   gc("chambertin", "Chambertin", ["gevrey"], "red", bi("The king of Gevrey: deep, firm, very long-lived", "哲維瑞之王：深邃、結實、極耐陳"), "香貝丹"),
   gc("chambertin-clos-de-beze", "Chambertin-Clos de Bèze", ["gevrey"], "red", bi("Chambertin's twin, a touch finer; may be sold as Chambertin", "香貝丹的孿生園，略為細緻；可標示為 Chambertin")),
   gc("chapelle-chambertin", "Chapelle-Chambertin", ["gevrey"], "red", bi("Lighter and finer, just below Clos de Bèze", "較輕盈細緻，就在 Clos de Bèze 下方")),
@@ -105,6 +133,11 @@ const pc = (village, name, colour, note, zh) => ({ id: `${village}-${name.toLowe
 
 // Optional 5th argument `zh`: only where a well-established Chinese name exists (Les Amoureuses → 愛侶園).
 const premiersCrus = [
+  pc("chablis", "Montée de Tonnerre", "white", bi("Right bank, just across a small valley from the Grands Crus: the Premier Cru closest to them in class", "右岸，與特級園僅隔一道小谷地：水準最接近特級園的一級園")),
+  pc("chablis", "Fourchaume", "white", bi("Right bank, north of the Grands Crus: among the ripest, roundest Premiers Crus", "右岸、特級園以北：最熟美圓潤的一級園之一")),
+  pc("chablis", "Mont de Milieu", "white", bi("Right bank, beyond Montée de Tonnerre: a sunny slope, ripe yet firmly mineral", "右岸，Montée de Tonnerre 再過去：日照充足的坡地，熟美而礦物感紮實")),
+  pc("chablis", "Vaillons", "white", bi("Left bank, south-west of the town: floral, supple, open early", "左岸、鎮的西南方：花香、柔順，年輕即可飲")),
+  pc("chablis", "Montmains", "white", bi("Left bank, the next hillside south of Vaillons: leaner, tauter, more mineral", "左岸，Vaillons 南邊的下一道山坡：較精瘦緊緻、礦物感更明顯")),
   pc("gevrey", "Clos Saint-Jacques", "red", bi("Gevrey's most famous Premier Cru, widely rated at Grand Cru level", "哲維瑞最知名的一級園，普遍被視為特級園水準")),
   pc("gevrey", "Lavaux Saint-Jacques", "red", bi("Clos Saint-Jacques's neighbour by the Combe de Lavaux: fresh, firm, spicy", "Clos Saint-Jacques 的鄰園，位於 Lavaux 谷口：清新、結實、辛香")),
   pc("gevrey", "Les Cazetiers", "red", bi("Beside Clos Saint-Jacques: structured, dark-fruited, long-lived", "緊鄰 Clos Saint-Jacques：有結構、黑色果香、耐陳")),
@@ -165,6 +198,11 @@ const premiersCrus = [
   pc("santenay", "Les Gravières", "red", bi("Gravelly site by Chassagne: Santenay's finest, most supple red", "靠近夏山的礫石地：松特內最精緻、最柔順的紅酒")),
   pc("santenay", "Clos Tavannes", "red", bi("Beside Les Gravières: deeper, firmer, good value", "緊鄰 Les Gravières：較深沉結實、物有所值")),
   pc("santenay", "La Comme", "red", bi("Slope above the village: structured, dark-fruited", "村莊上方的坡地：有結構、黑色果香")),
+  pc("pouilly-fuisse", "Le Clos", "white", bi("In Fuissé: the walled vineyard at Château-Fuissé; rich, structured, built to age", "位於 Fuissé：Château-Fuissé 的圍牆園；豐厚、有結構、耐陳")),
+  pc("pouilly-fuisse", "Les Ménétrières", "white", bi("In Fuissé: one of the village's best-known sites; full, ripe, broad", "位於 Fuissé：該村最知名的地塊之一；飽滿、熟美、寬廣")),
+  pc("pouilly-fuisse", "Sur la Roche", "white", bi("In Vergisson, on the flank of its rock: tense, stony, mineral", "位於 Vergisson，就在巨岩的山坡上：緊緻、帶石頭感與礦物感")),
+  pc("pouilly-fuisse", "Les Crays", "white", bi("In Vergisson, on limestone-rich slopes below the rock: ripe fruit with a firm, mineral line", "位於 Vergisson，巨岩下方富含石灰質的坡地：果味熟美，帶結實的礦物線條")),
+  pc("pouilly-fuisse", "Aux Quarts", "white", bi("In Chaintré, the southernmost commune, on clay-rich soil: generous and rounded", "位於最南邊的 Chaintré，土壤黏土多：豐潤、圓潤")),
 ];
 
 const REDS_AXES = [
@@ -192,8 +230,10 @@ export const burgundy = {
   id: "burgundy",
   title: bi("Burgundy, village by village", "勃根地，一村一味"),
   groups: [
+    { id: "chablis", name: bi("Chablis", "夏布利") },
     { id: "nuits", name: bi("Côte de Nuits", "夜丘") },
     { id: "beaune", name: bi("Côte de Beaune", "伯恩丘") },
+    { id: "maconnais", name: bi("Mâconnais", "馬貢內") },
   ],
   items: villages,
   grandsCrus,
@@ -202,7 +242,7 @@ export const burgundy = {
     reds: { label: bi("Reds", "紅酒"), axes: REDS_AXES, default: ["gevrey", "chambolle"],
       presets: [["gevrey", "chambolle"], ["pommard", "volnay"], ["vosne", "nuits"]] },
     whites: { label: bi("Whites", "白酒"), axes: WHITES_AXES, default: ["meursault", "puligny"],
-      presets: [["meursault", "puligny"], ["puligny", "chassagne"]] },
+      presets: [["meursault", "puligny"], ["puligny", "chassagne"], ["chablis", "puligny"], ["pouilly-fuisse", "meursault"]] },
   },
   crossSection: {
     bands: [
@@ -221,7 +261,8 @@ export const burgundy = {
   },
   sections: {
     slope: { kicker: bi("01 · The slope", "01 · 坡地"), title: bi("Read the slope, north to south", "由北到南，讀懂坡地"),
-      takeaway: bi("Fourteen villages along one limestone slope; the best sites sit mid-slope.", "十四個村莊沿著同一道石灰岩坡地；最好的葡萄園位於坡腰。") },
+      takeaway: bi("Chablis in the north, fourteen Côte d'Or villages on one limestone slope, the Mâconnais in the south; on the slope, the best sites sit mid-way up.",
+        "北有夏布利，金丘十四個村莊沿著同一道石灰岩坡地，南有馬貢內；在坡地上，最好的葡萄園位於坡腰。") },
     compare: { kicker: bi("02 · Compare villages", "02 · 村莊比較"), title: bi("Neighbours, different voices", "比鄰而居，各有其聲"),
       takeaway: bi("Pick two villages; the strip ranks where they differ most.", "選兩個村莊；差異條依差距大小排序。") },
     villages: { kicker: bi("03 · Village profiles", "03 · 村莊檔案"), title: bi("Before you order", "點酒之前"),
@@ -248,13 +289,14 @@ export const burgundy = {
     "known.both": bi("Red & white", "紅白皆有"),
     "slope.legend": bi("Known for:", "主要產："),
     "slope.shared": bi("shared", "共有"),
-    "slope.crossLabel": bi("Hillside cross-section", "坡地剖面圖"),
+    "slope.crossLabel": bi("Côte d'Or hillside cross-section", "金丘坡地剖面圖"),
     "side.label": bi("Compare", "比較"),
     "side.skip": bi("Not on this chart: {names}", "不在此比較中：{names}"),
     "vp.character": bi("Character", "風格"),
     "vp.grandsCrus": bi("Grands Crus", "特級園"),
     "vp.noGrandCru": bi("No Grand Cru", "沒有特級園"),
     "vp.premiersCrus": bi("Key Premiers Crus", "重要一級園"),
+    "vp.noPremierCru": bi("No Premier Cru", "沒有一級園"),
     "vp.site": bi("Soil & site", "土壤與位置"),
     "vp.labelTips": bi("Label tips", "酒標解讀"),
     "vp.drinkingWindow": bi("Drinking window", "適飲期"),

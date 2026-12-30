@@ -5,9 +5,9 @@ import { burgundy } from "../../data/burgundy.js";
 
 test("sideView: per-side items, axes, presets, default, role colours", () => {
   const w = sideView(burgundy, "whites");
-  assert.deepEqual(w.items.map((x) => x.id), ["aloxe", "beaune", "meursault", "puligny", "chassagne"]);
+  assert.deepEqual(w.items.map((x) => x.id), ["chablis", "aloxe", "beaune", "meursault", "puligny", "chassagne", "pouilly-fuisse", "saint-veran", "macon-villages"]);
   assert.deepEqual(w.items.find((x) => x.id === "meursault").radar, [5, 3, 3, 4, 5, 2, 4, 4]);
-  assert.deepEqual(w.groups.map((g) => g.id), ["beaune"]);
+  assert.deepEqual(w.groups.map((g) => g.id), ["chablis", "beaune", "maconnais"]);
   assert.equal(w.radarAxes[0].id, "richness");
   assert.deepEqual(w.radarDefault, ["meursault", "puligny"]);
   assert.equal(w.radarRoles, true);

@@ -82,11 +82,11 @@ test("summarize gap of exactly 2 with no identical axes has no Alike suffix", ()
 });
 
 test("pickPair: first two focused regions win, in tap order", () => {
-  assert.deepEqual(pickPair(["north-rhone", "barolo", "bordeaux"], ["barolo", "burgundy"]), ["north-rhone", "barolo"]);
+  assert.deepEqual(pickPair(["north-rhone", "barolo", "left-bank"], ["barolo", "burgundy"]), ["north-rhone", "barolo"]);
 });
 
 test("pickPair: one focused region pairs with the local pick that differs", () => {
-  assert.deepEqual(pickPair(["bordeaux"], ["barolo", "burgundy"]), ["bordeaux", "barolo"]);
+  assert.deepEqual(pickPair(["left-bank"], ["barolo", "burgundy"]), ["left-bank", "barolo"]);
   assert.deepEqual(pickPair(["barolo"], ["barolo", "burgundy"]), ["barolo", "burgundy"]);
 });
 
@@ -95,11 +95,11 @@ test("pickPair: no focus uses the local picks", () => {
 });
 
 test("pickPair: one focused region with both local picks the same falls back to allIds", () => {
-  const IDS = ["barolo", "barbaresco", "burgundy", "north-rhone", "south-rhone", "bordeaux"];
+  const IDS = ["barolo", "barbaresco", "burgundy", "north-rhone", "south-rhone", "left-bank", "right-bank", "chianti", "brunello"];
   assert.deepEqual(pickPair(["barolo"], ["barolo", "barolo"], IDS), ["barolo", "barbaresco"]);
 });
 
 test("pickPair: no focus with identical local picks is valid", () => {
-  const IDS = ["barolo", "barbaresco", "burgundy", "north-rhone", "south-rhone", "bordeaux"];
+  const IDS = ["barolo", "barbaresco", "burgundy", "north-rhone", "south-rhone", "left-bank", "right-bank", "chianti", "brunello"];
   assert.deepEqual(pickPair([], ["barolo", "barolo"], IDS), ["barolo", "barolo"]);
 });

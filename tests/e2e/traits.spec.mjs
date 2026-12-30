@@ -23,8 +23,8 @@ test("the strip follows presets, dropdowns and focus", async ({ page }) => {
   await page.locator("#radar .presets button", { hasText: "Northern Rhône × Southern Rhône" }).click();
   await expect(row(page, "young").locator(".trait-values")).toHaveText("● Northern Rhône 2.3 · ○ Southern Rhône 4.0");
   await expect(strip(page).locator(".trait-caveat")).not.toContainText("Grand Cru Burgundy");
-  await page.locator("#radar select[name='b']").selectOption("bordeaux");
-  await expect(row(page, "fresh").locator(".trait-values")).toHaveText("● Northern Rhône 3.5 · ○ Bordeaux 3.5");
+  await page.locator("#radar select[name='b']").selectOption("left-bank");
+  await expect(row(page, "fresh").locator(".trait-values")).toHaveText("● Northern Rhône 3.5 · ○ Left Bank 3.5");
 });
 
 test("formula toggle reveals the working and keeps focus", async ({ page }) => {

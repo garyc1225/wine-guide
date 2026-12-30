@@ -6,9 +6,9 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test("plots all six regions with quadrant names", async ({ page }) => {
+test("plots all nine regions with quadrant names", async ({ page }) => {
   const c = page.locator("#map .compass");
-  await expect(c.locator(".mark")).toHaveCount(6);
+  await expect(c.locator(".mark")).toHaveCount(9);
   await expect(c.locator(".quad")).toHaveText(["The Romantics", "The Classicists", "The Easy Charmers", "The Sun-Seekers"]);
 });
 
@@ -32,13 +32,32 @@ test("tapping or pressing Enter on a point opens the detail card", async ({ page
   await page.locator("#map .mark[data-region='burgundy']").click();
   await expect(page.locator(".detail h3")).toHaveText("Burgundy");
   await page.locator(".detail .close").click();
-  await page.locator("#map .mark[data-region='bordeaux']").focus();
+  await page.locator("#map .mark[data-region='left-bank']").focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".detail h3")).toHaveText("Bordeaux");
+  await expect(page.locator(".detail h3")).toHaveText("Bordeaux Left Bank");
+});
+
+test("the two pairs are drawn as dot and ring in one colour", async ({ page }) => {
+  const pt = (id) => page.locator(`#map .mark[data-region='${id}'] .pt`);
+  for (const id of ["right-bank", "brunello"]) await expect(pt(id)).toHaveClass(/is-ring/);
+  for (const id of ["left-bank", "chianti"]) await expect(pt(id)).not.toHaveClass(/is-ring/);
+  const c = (id) => page.locator(`#map .mark[data-region='${id}']`).evaluate((n) => n.style.getPropertyValue("--c"));
+  expect(await c("left-bank")).toBe(await c("right-bank"));
+  expect(await c("chianti")).toBe("var(--c-tuscany)");
+  expect(await c("brunello")).toBe("var(--c-tuscany)");
+});
+
+test("the new stories focus their pairs", async ({ page }) => {
+  await page.locator("#map .story-chips button", { hasText: "Two banks" }).click();
+  await expect(page.locator(".focus-bar .names")).toHaveText("Left Bank · Right Bank");
+  await expect(page.locator("#map .compass-callout")).toContainText("gravel");
+  await page.locator("#map .story-chips button", { hasText: "Sangiovese" }).click();
+  await expect(page.locator(".focus-bar .names")).toHaveText("Chianti Classico · Brunello");
+  await expect(page.locator("#map .mark.is-faded")).toHaveCount(7);
 });
 
 test("has a text alternative table", async ({ page }) => {
-  await expect(page.locator("#map .compass table tbody tr")).toHaveCount(6);
+  await expect(page.locator("#map .compass table tbody tr")).toHaveCount(9);
 });
 
 test("after clicking a story button, focus remains on that button", async ({ page }) => {

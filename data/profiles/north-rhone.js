@@ -20,7 +20,7 @@ export default {
       { en: "Firm tannin with fresh acidity, unlike the warmer, softer south.", zh: "單寧堅實且酸度清新，不同於較溫暖柔和的南部。" },
       { en: "Violet perfume points to Côte-Rôtie.", zh: "紫羅蘭香氣指向 Côte-Rôtie。" },
     ],
-    confusedWith: ["south-rhone", "bordeaux"],
+    confusedWith: ["south-rhone", "left-bank"],
   },
   food: [
     { en: "Lamb, especially with herbs or pepper", zh: "羔羊肉，尤其搭配草本或胡椒" },

@@ -2,8 +2,8 @@
 // Publishing a site update requires bumping VERSION. Each version is cached atomically;
 // the browser picks up the new version when activation completes. Users see the update
 // after their next page reload (triggered by the controllerchange event in app.js).
-const VERSION = "wfg-v5";
-// assets-hash: c8e497ef70a7
+const VERSION = "wfg-v6";
+// assets-hash: 1e351cc6e771
 const ASSETS = [
   "index.html",
   "manifest.webmanifest",
@@ -62,6 +62,10 @@ const ASSETS = [
   "data/profiles/burgundy/puligny.js",
   "data/profiles/burgundy/chassagne.js",
   "data/profiles/burgundy/santenay.js",
+  "data/profiles/burgundy/chablis.js",
+  "data/profiles/burgundy/pouilly-fuisse.js",
+  "data/profiles/burgundy/saint-veran.js",
+  "data/profiles/burgundy/macon-villages.js",
   "data/profiles/whites/chablis.js",
   "data/profiles/whites/cote-de-beaune.js",
   "data/profiles/whites/sancerre.js",
@@ -81,7 +85,10 @@ const ASSETS = [
   "data/profiles/burgundy.js",
   "data/profiles/north-rhone.js",
   "data/profiles/south-rhone.js",
-  "data/profiles/bordeaux.js",
+  "data/profiles/left-bank.js",
+  "data/profiles/right-bank.js",
+  "data/profiles/chianti.js",
+  "data/profiles/brunello.js",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",

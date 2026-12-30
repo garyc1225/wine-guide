@@ -3,10 +3,12 @@
   --paper: #F6F1E7; --paper-2: #EFE8DB; --ink: #1F1B18; --ink-2: #4A433D; --ink-3: #6E655B;
   --rule: #CFC6B8; --rule-soft: #E2DACD; --accent: #7A1F2B; --accent-ink: #F6F1E7;
   --ghost: #CFC6B8; --swatch-bg: #FFFFFF;
-  /* Region identity colours: validated categorical palette (all 15 pairs, light + dark,
-     incl. colour-blind simulation) — see docs/plans design §4.1. Not the simulated wine colours. */
+  /* Region identity colours: validated categorical palette (seven colours, all 21 pairs, light + dark,
+     incl. colour-blind simulation) — see docs/plans round 1 design §4.1 and round 4 design §2.3.
+     Dark Tuscany sits in the colour-blind 6–8 band, legal only with labels and dot/ring marks.
+     Not the simulated wine colours. */
   --c-barolo: #b06061; --c-barbaresco: #a78805; --c-burgundy: #2299a7;
-  --c-north-rhone: #8366d2; --c-south-rhone: #416110; --c-bordeaux: #295796;
+  --c-north-rhone: #8366d2; --c-south-rhone: #416110; --c-bordeaux: #295796; --c-tuscany: #862d61;
 
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "PingFang TC", "Noto Serif TC", serif;
   --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang TC", "Noto Sans TC", sans-serif;
@@ -24,7 +26,7 @@
     --rule: #3A322A; --rule-soft: #2A231D; --accent: #C9A46A; --accent-ink: #17130F;
     --ghost: #3A322A; --swatch-bg: #F4EFE7;
     --c-barolo: #bb6660; --c-barbaresco: #7b5f06; --c-burgundy: #06a5b5;
-    --c-north-rhone: #87489d; --c-south-rhone: #80a108; --c-bordeaux: #567ae0;
+    --c-north-rhone: #87489d; --c-south-rhone: #80a108; --c-bordeaux: #567ae0; --c-tuscany: #ff3392;
   }
 }
 
@@ -47,8 +49,8 @@
    village; reuses the validated Barolo/Bordeaux pair). Scoped by <html data-guide="burgundy">. */
 :root[data-guide="burgundy"] {
   --wine-red: #9b2f3b; --wine-white: #9a7614; --c-role-a: #b06061; --c-role-b: #295796;
-  /* The two sides are groups, not identities: their chip bars stay neutral ink. */
-  --c-nuits: var(--ink-3); --c-beaune: var(--ink-3);
+  /* The four areas are groups, not identities: their chip bars stay neutral ink. */
+  --c-nuits: var(--ink-3); --c-beaune: var(--ink-3); --c-chablis: var(--ink-3); --c-maconnais: var(--ink-3);
 }
 @media (prefers-color-scheme: dark) {
   :root[data-guide="burgundy"] {

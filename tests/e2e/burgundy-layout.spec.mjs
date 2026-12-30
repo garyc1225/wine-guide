@@ -37,6 +37,36 @@ test("Chinese mode also fits at 320 px", async ({ page }) => {
   await page.screenshot({ path: "test-results/screens/burgundy-320-zh.png", fullPage: true });
 });
 
+// Close-ups for the by-eye check: the new stations and a profile without Premiers Crus.
+for (const lang of ["en", "zh"]) {
+  test(`round 4 close-ups at 320 px (${lang}): nothing overflows`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("./#/burgundy");
+    await page.evaluate((l) => localStorage.setItem("wfg.lang", l), lang);
+    await page.reload();
+    await page.evaluate(() => document.fonts.ready);
+    for (const id of ["chablis", "pouilly-fuisse", "saint-veran", "macon-villages"]) {
+      const box = await page.locator(`#station-${id}`).boundingBox();
+      expect(box.x, id).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, id).toBeLessThanOrEqual(320);
+      const wide = await page.locator(`#station-${id}`).evaluate((n) => [...n.querySelectorAll("*")]
+        .filter((c) => c.getBoundingClientRect().right > 321).map((c) => c.className));
+      expect(wide, id).toEqual([]);
+    }
+    await page.locator(".slopeline").screenshot({ path: `test-results/screens/burgundy-slopeline-320-${lang}.png` });
+    await page.locator("#slope .chips").screenshot({ path: `test-results/screens/burgundy-slope-chips-320-${lang}.png` });
+    for (const id of ["chablis", "saint-veran"]) {
+      await page.locator(`#village-${id} summary`).click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      await page.locator(`#village-${id}`).screenshot({ path: `test-results/screens/burgundy-profile-${id}-320-${lang}.png` });
+    }
+    await page.goto("./#/burgundy/compare?side=whites&focus=chablis,puligny");
+    await expect(page.locator("#compare .radar-title")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.locator("#compare").screenshot({ path: `test-results/screens/burgundy-compare-whites-320-${lang}.png` });
+  });
+}
+
 test("headings outline; no literal null/undefined; no third-party requests", async ({ page }) => {
   const foreign = [];
   page.on("request", (r) => { if (!r.url().startsWith("http://localhost:4173")) foreign.push(r.url()); });

@@ -2,7 +2,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { createFocus, parseFocusParam, formatFocusParam, focusKey, migrateFocusKey } from "../../js/focus.js";
 
-const IDS = ["barolo", "barbaresco", "burgundy", "north-rhone", "south-rhone", "bordeaux"];
+const IDS = ["barolo", "barbaresco", "burgundy", "north-rhone", "south-rhone", "left-bank", "right-bank", "chianti", "brunello"];
 let focus;
 beforeEach(() => { focus = createFocus({ validIds: IDS }); });
 
@@ -26,10 +26,10 @@ test("ignores unknown ids", () => {
 });
 
 test("isShown: everything shown when empty, only focused otherwise", () => {
-  assert.equal(focus.isShown("bordeaux"), true);
+  assert.equal(focus.isShown("left-bank"), true);
   focus.set(["barolo"]);
   assert.equal(focus.isShown("barolo"), true);
-  assert.equal(focus.isShown("bordeaux"), false);
+  assert.equal(focus.isShown("left-bank"), false);
 });
 
 test("clear empties and notifies once", () => {
@@ -43,7 +43,7 @@ test("clear empties and notifies once", () => {
 
 test("get() returns a copy", () => {
   focus.set(["barolo"]);
-  focus.get().push("bordeaux");
+  focus.get().push("left-bank");
   assert.deepEqual(focus.get(), ["barolo"]);
 });
 
@@ -77,7 +77,7 @@ test("has() checks if region is focused", () => {
   focus.set(["barolo", "burgundy"]);
   assert.equal(focus.has("barolo"), true);
   assert.equal(focus.has("burgundy"), true);
-  assert.equal(focus.has("bordeaux"), false);
+  assert.equal(focus.has("left-bank"), false);
 });
 
 test("unsubscribe stops notifications", () => {
@@ -131,9 +131,9 @@ test("migrateFocusKey moves the round 1 key to wfg.focus.reds once", () => {
 });
 
 test("migrateFocusKey never overwrites a newer reds key", () => {
-  const s = memStorage({ "wfg.focus": "barolo", "wfg.focus.reds": "bordeaux" });
+  const s = memStorage({ "wfg.focus": "barolo", "wfg.focus.reds": "left-bank" });
   migrateFocusKey(s);
-  assert.equal(s.getItem("wfg.focus.reds"), "bordeaux");
+  assert.equal(s.getItem("wfg.focus.reds"), "left-bank");
   assert.equal(s.getItem("wfg.focus"), null);
 });
 

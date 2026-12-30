@@ -45,5 +45,5 @@ test("中文 mode shows region and style names in Chinese", async ({ page }) => 
 test("Reds chips stay flat", async ({ page }) => {
   await page.goto("./#/reds");
   await expect(page.locator("#map .chips .chip-group")).toHaveCount(0);
-  await expect(page.locator("#map ul.chips .chip")).toHaveCount(6);
+  await expect(page.locator("#map ul.chips .chip")).toHaveCount(9);
 });

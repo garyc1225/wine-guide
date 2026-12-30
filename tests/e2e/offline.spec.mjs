@@ -8,7 +8,7 @@ test("works offline after one visit", async ({ page, context }) => {
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator(".guide-title")).toHaveText("Old World Reds");
-  await expect(page.locator("#map .compass .mark")).toHaveCount(6);
+  await expect(page.locator("#map .compass .mark")).toHaveCount(9);
   await context.setOffline(false);
 });
 
@@ -79,7 +79,7 @@ test("the Burgundy guide works offline after one visit", async ({ page, context 
   await context.setOffline(true);
   await page.goto("./?sw#/burgundy");
   await expect(page.locator(".guide-title")).toHaveText("Burgundy, village by village");
-  await expect(page.locator("#slope .station")).toHaveCount(14);
+  await expect(page.locator("#slope .station")).toHaveCount(18);
   await page.getByRole("combobox", { name: "Find a village or vineyard" }).fill("amour");
   await expect(page.locator(".lookup-list [role='option']")).toHaveCount(1);
   await context.setOffline(false);

@@ -1,7 +1,7 @@
 import { html, clear } from "../svg.js";
 import { withFocusKept } from "../ui/keepfocus.js";
 
-// North → south "metro line": one <ol> per side (Côte de Nuits, Côte de Beaune).
+// North → south "metro line": one <ol> per group (Chablis, Côte de Nuits, Côte de Beaune, Mâconnais).
 // Station name and Grand Cru chips open the detail card via onOpen(key).
 export function renderSlopeLine(container, guide, { i18n, focus, onOpen }) {
   const root = html("div", { class: "slopeline" });

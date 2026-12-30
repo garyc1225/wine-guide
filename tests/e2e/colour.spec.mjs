@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 
 test("swatch row is ordered pale to dark with colour labels", async ({ page }) => {
   const names = page.locator("#colour .swatch-row .swatch .sw-name");
-  await expect(names).toHaveText(["Burgundy", "Barbaresco", "Barolo", "Southern Rhône", "Bordeaux", "Northern Rhône"]);
+  await expect(names).toHaveText(["Burgundy", "Barbaresco", "Barolo", "Chianti Classico", "Brunello", "Southern Rhône", "Right Bank", "Left Bank", "Northern Rhône"]);
   await expect(page.locator("#colour .swatch-row .swatch").first().locator(".sw-label")).toContainText("Pale ruby");
 });
 
@@ -26,12 +26,12 @@ test("scatter uses depth on x and the shared tannin score on y", async ({ page }
   const barolo = await pos("barolo"), burgundy = await pos("burgundy"), north = await pos("north-rhone");
   expect(north.x).toBeGreaterThan(barolo.x);   // darker
   expect(barolo.y).toBeLessThan(burgundy.y);   // more tannin = higher on screen
-  await expect(page.locator("#colour .swatch-scatter .mark")).toHaveCount(6);
+  await expect(page.locator("#colour .swatch-scatter .mark")).toHaveCount(9);
 });
 
 test("focus fades swatches; tapping opens detail", async ({ page }) => {
   await page.locator("#colour .chips [data-region='barolo']").click();
-  await expect(page.locator("#colour .swatch-scatter .mark.is-faded")).toHaveCount(5);
+  await expect(page.locator("#colour .swatch-scatter .mark.is-faded")).toHaveCount(8);
   await page.locator("#colour .swatch-scatter .mark[data-region='barolo']").click();
   await expect(page.locator(".detail .extra")).toHaveText("Colour depth 2 / 5 · tannin 5 / 5");
 });
@@ -140,7 +140,10 @@ test("no two text labels inside #colour .swatch-scatter overlap each other or an
   }
 });
 
-test("every scatter label stays within 45 units of its own disc centre, for langs en and zh × widths 320 and 430", async ({ page }) => {
+// "Next to" is measured from the disc centre to the nearest point of the label box, so a
+// long name (Chianti Classico) set beside its disc is judged like a short one. The disc
+// radius is 15 units; 24 leaves at most a 9-unit gap between disc and label.
+test("every scatter label sits next to its own disc (label box within 24 units of the disc centre), for langs en and zh × widths 320 and 430", async ({ page }) => {
   const langs = ["en", "zh"];
   const widths = [320, 430];
 
@@ -157,22 +160,19 @@ test("every scatter label stays within 45 units of its own disc centre, for lang
         return marks.map((mark) => {
           const regionId = mark.getAttribute("data-region");
           const disc = mark.querySelector(".disc");
-          const label = mark.querySelector("text.lbl");
-
+          const b = mark.querySelector("text.lbl").getBBox();
           const cx = +disc.getAttribute("cx");
           const cy = +disc.getAttribute("cy");
-          const bbox = label.getBBox();
-          const labelCenterX = bbox.x + bbox.width / 2;
-          const labelCenterY = bbox.y + bbox.height / 2;
-
-          return { regionId, cx, cy, labelCenterX, labelCenterY };
+          const nx = Math.max(b.x, Math.min(cx, b.x + b.width));
+          const ny = Math.max(b.y, Math.min(cy, b.y + b.height));
+          return { regionId, dist: Math.hypot(nx - cx, ny - cy) };
         });
       });
 
-      for (const { regionId, cx, cy, labelCenterX, labelCenterY } of data) {
-        const dist = Math.sqrt((labelCenterX - cx) ** 2 + (labelCenterY - cy) ** 2);
-        if (dist > 45) {
-          throw new Error(`${lang}@${width}: ${regionId} label is ${dist.toFixed(1)} units from its disc (max 45 units)`);
+      expect(data).toHaveLength(9);
+      for (const { regionId, dist } of data) {
+        if (dist > 24) {
+          throw new Error(`${lang}@${width}: ${regionId} label is ${dist.toFixed(1)} units from its disc centre (max 24 units)`);
         }
       }
     }
@@ -222,16 +222,16 @@ test("keyboard: focus the scatter mark for barolo, press Enter, then Escape → 
   expect(focusedKey).toBe("disc:barolo");
 });
 
-test("switch language in app, verify 6 swatch-sc gradients exist, no overflow, and hidden tables remain accessible", async ({ page }) => {
+test("switch language in app, verify 9 swatch-sc gradients exist, no overflow, and hidden tables remain accessible", async ({ page }) => {
   await page.goto("./#/reds/colour");
   await page.setViewportSize({ width: 320, height: 800 });
 
   // Click language toggle
   await page.locator("#lang-toggle").click();
 
-  // Check exactly 6 swatch-sc gradients
+  // Check exactly 9 swatch-sc gradients
   const gradients = await page.locator("[id^='swatch-sc-']").count();
-  expect(gradients).toBe(6);
+  expect(gradients).toBe(9);
 
   // Check no overflow
   const w = page.viewportSize().width;

@@ -54,10 +54,18 @@ for (const g of GUIDES) {
   });
 }
 
-test("reds: items are the six regions, one group each, all dots, unchanged values", () => {
-  assert.deepEqual(reds.items.map((r) => r.id), ["barolo", "barbaresco", "burgundy", "north-rhone", "south-rhone", "bordeaux"]);
-  assert.deepEqual(reds.groups.map((g) => g.id), reds.items.map((r) => r.id));
-  reds.items.forEach((r) => { assert.equal(r.group, r.id); assert.equal(r.mark, "dot"); assert.equal(r.short, r.name); });
+test("reds: nine regions in seven groups; Bordeaux and Tuscany are dot/ring pairs; flat legend", () => {
+  assert.deepEqual(reds.items.map((r) => r.id), ["barolo", "barbaresco", "burgundy", "north-rhone", "south-rhone", "left-bank", "right-bank", "chianti", "brunello"]);
+  assert.deepEqual(reds.groups.map((g) => g.id), ["barolo", "barbaresco", "burgundy", "north-rhone", "south-rhone", "bordeaux", "tuscany"]);
+  assert.deepEqual(reds.groups.find((g) => g.id === "bordeaux").name, { en: "Bordeaux", zh: "波爾多" });
+  assert.deepEqual(reds.groups.find((g) => g.id === "tuscany").name, { en: "Tuscany", zh: "托斯卡尼" });
+  reds.items.slice(0, 5).forEach((r) => { assert.equal(r.group, r.id); assert.equal(r.mark, "dot"); assert.equal(r.short, r.name); });
+  assert.deepEqual(reds.items.slice(5).map((r) => [r.id, r.group, r.mark, r.short]), [
+    ["left-bank", "bordeaux", "dot", "Left Bank"], ["right-bank", "bordeaux", "ring", "Right Bank"],
+    ["chianti", "tuscany", "dot", "Chianti Classico"], ["brunello", "tuscany", "ring", "Brunello"],
+  ]);
+  assert.equal(reds.legend, "flat");
+  assert.equal("legend" in whites, false);
   assert.equal(reds.ui["compass.position"].en, "Map position {x} structured · {y} cool (1–5)");
   assert.equal(reds.ui["colour.detail"].en, "Colour depth {d} / 5 · tannin {y} / 5");
   assert.deepEqual(reds.radarDefault, ["barolo", "burgundy"]);

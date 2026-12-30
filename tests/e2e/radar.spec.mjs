@@ -23,8 +23,8 @@ test("focus in tap order drives the radar", async ({ page }) => {
 });
 
 test("dropdowns change the pair when nothing is focused", async ({ page }) => {
-  await page.locator("#radar select[name='b']").selectOption("bordeaux");
-  await expect(page.locator("#radar .radar-title")).toHaveText("Barolo vs Bordeaux");
+  await page.locator("#radar select[name='b']").selectOption("left-bank");
+  await expect(page.locator("#radar .radar-title")).toHaveText("Barolo vs Left Bank");
   await expect(page.locator(".focus-bar")).toBeHidden();
 });
 
@@ -32,6 +32,18 @@ test("presets set the shared focus", async ({ page }) => {
   await page.locator("#radar .presets button", { hasText: "Northern Rhône × Southern Rhône" }).click();
   await expect(page.locator(".focus-bar .names")).toHaveText("Northern Rhône · Southern Rhône");
   await expect(page.locator("#radar .radar-title")).toHaveText("Northern Rhône vs Southern Rhône");
+});
+
+test("pickers stay a flat list of nine; same-group pairs are told apart by ● and ○", async ({ page }) => {
+  await expect(page.locator("#radar select[name='a'] optgroup")).toHaveCount(0);
+  await expect(page.locator("#radar select[name='a'] option")).toHaveCount(9);
+  await expect(page.locator("#radar .presets button")).toHaveText(
+    ["Barolo × Burgundy", "Northern Rhône × Southern Rhône", "Left Bank × Right Bank", "Chianti Classico × Brunello"]);
+  await page.locator("#radar .presets button", { hasText: "Left Bank × Right Bank" }).click();
+  await expect(page.locator("#radar .radar-title")).toHaveText("● Left Bank vs ○ Right Bank");
+  await page.locator("#radar .presets button", { hasText: "Chianti Classico × Brunello" }).click();
+  await expect(page.locator("#radar .radar-title")).toHaveText("● Chianti Classico vs ○ Brunello");
+  await expect(page.locator(".focus-bar .names")).toHaveText("Chianti Classico · Brunello");
 });
 
 test("table view matches the data", async ({ page }) => {
@@ -47,9 +59,9 @@ test("summary switches language", async ({ page }) => {
     "Barolo 對 Burgundy，最大差異：單寧 5 對 2、酒體 4 對 2。相同：泥土／鹹鮮。");
 });
 
-test("after choosing bordeaux in select[name='b'], document.activeElement still has data-key pick:b", async ({ page }) => {
+test("after choosing left-bank in select[name='b'], document.activeElement still has data-key pick:b", async ({ page }) => {
   await page.locator("#radar select[name='b']").focus();
-  await page.locator("#radar select[name='b']").selectOption("bordeaux");
+  await page.locator("#radar select[name='b']").selectOption("left-bank");
   const dataKey = await page.evaluate(() => document.activeElement?.getAttribute("data-key"));
   expect(dataKey).toBe("pick:b");
 });
@@ -146,13 +158,13 @@ test("select b = barolo (both Barolo), then click the chip for barolo → no pag
   expect(names[0]).not.toBe(names[1]);
 });
 
-test("focus burgundy via chip, then select a = bordeaux → focus bar shows Bordeaux and radar title starts Bordeaux vs", async ({ page }) => {
+test("focus burgundy via chip, then select a = left-bank → focus bar shows Left Bank and radar title starts Left Bank vs", async ({ page }) => {
   await page.locator("#radar .chips [data-region='burgundy']").click();
-  await page.locator("#radar select[name='a']").selectOption("bordeaux");
+  await page.locator("#radar select[name='a']").selectOption("left-bank");
 
-  await expect(page.locator(".focus-bar .names")).toHaveText("Bordeaux");
+  await expect(page.locator(".focus-bar .names")).toHaveText("Left Bank");
   const title = await page.locator("#radar .radar-title").innerText();
-  expect(title).toMatch(/^Bordeaux vs/i);
+  expect(title).toMatch(/^Left Bank vs/i);
 });
 
 test("focus barolo then burgundy, then select b = barolo → focus bar still contains two regions", async ({ page }) => {
@@ -168,7 +180,7 @@ test("focus barolo then burgundy, then select b = barolo → focus bar still con
 test("when 3+ regions focused, shows firstTwo note", async ({ page }) => {
   await page.locator("#radar .chips [data-region='barolo']").click();
   await page.locator("#radar .chips [data-region='burgundy']").click();
-  await page.locator("#radar .chips [data-region='bordeaux']").click();
+  await page.locator("#radar .chips [data-region='left-bank']").click();
 
   await expect(page.locator("#radar .radar-firsttwo")).toContainText("first two");
   await expect(page.locator("#radar .radar-firsttwo")).toContainText("3");

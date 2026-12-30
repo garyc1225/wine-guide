@@ -33,13 +33,27 @@ for (const id of IDS) {
 
 test("required editorial notes are present (spec §6.5)", () => {
   const notes = (id) => (redsProfiles[id].notes ?? []).map((n) => n.en).join(" ");
-  assert.match(notes("bordeaux"), /Left Bank/);
-  assert.match(notes("bordeaux"), /Right Bank/);
-  assert.match(notes("bordeaux"), /Cabernet/);
-  assert.match(notes("bordeaux"), /Merlot/);
   assert.match(notes("north-rhone"), /Côte-Rôtie/);
   assert.match(notes("north-rhone"), /Hermitage/);
   assert.match(notes("north-rhone"), /Cornas/);
   assert.match(notes("south-rhone"), /pale or dark/);
   assert.match(notes("barolo"), /young/);
+});
+
+// Round 4 spec §2.7: facts each new profile must state somewhere in its text.
+const FACTS = {
+  "left-bank": [/1855/, /gravel/i, /Pauillac/, /Margaux/, /Saint-Julien/, /Saint-Estèphe/, /Pessac-Léognan/, /Cru Bourgeois/, /Second wine/i],
+  "right-bank": [/Pomerol/, /Merlot/, /2022/, /Saint-Émilion/, /Cabernet Franc/, /clay/i, /limestone/i, /appellation/],
+  chianti: [/80%/, /Gallo Nero|black rooster/i, /Gran Selezione/, /Florence/, /Siena/, /Annata/, /Riserva/, /DOCG/],
+  brunello: [/100%/, /Rosso di Montalcino/, /fifth year/i, /sixth/i, /two years in oak/i, /Siena/],
+};
+for (const [id, facts] of Object.entries(FACTS)) {
+  test(`${id}: profile states the required facts (round 4 spec §2.7)`, () => {
+    const text = JSON.stringify(redsProfiles[id]);
+    for (const re of facts) assert.match(text, re);
+  });
+}
+
+test("the old single Bordeaux profile is gone", () => {
+  assert.equal("bordeaux" in redsProfiles, false);
 });

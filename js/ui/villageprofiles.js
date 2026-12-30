@@ -25,7 +25,9 @@ export function renderVillageProfiles(container, guide, { i18n }) {
         field("vp.grandsCrus", "vp-gc", gcs.length
           ? html("ul", {}, gcs.map((g) => html("li", {}, [html("strong", { text: zhOf(g.name, g.zh) }), ` — ${i18n.t(g.note)}`])))
           : html("p", { text: i18n.ui("vp.noGrandCru") })),
-        field("vp.premiersCrus", "vp-pc", html("dl", {}, pcs.flatMap((x) => [html("dt", { text: zhOf(x.name, x.zh) }), html("dd", { text: i18n.t(x.note) })]))),
+        field("vp.premiersCrus", "vp-pc", pcs.length
+          ? html("dl", {}, pcs.flatMap((x) => [html("dt", { text: zhOf(x.name, x.zh) }), html("dd", { text: i18n.t(x.note) })]))
+          : html("p", { text: i18n.ui("vp.noPremierCru") })),
         field("vp.site", "vp-site", html("p", { text: i18n.t(p.site) })),
         field("vp.labelTips", "vp-label", html("dl", {}, p.labelTips.flatMap((l) => [html("dt", { text: l.term }), html("dd", { text: i18n.t(l.meaning) })]))),
         field("vp.drinkingWindow", "vp-window", html("p", { text: i18n.t(p.drinkingWindow) })),

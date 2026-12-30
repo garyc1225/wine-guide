@@ -55,6 +55,7 @@
 .dotmatrix abbr { text-decoration: none; }
 .dotmatrix .rowhead {
   position: sticky; left: 0; z-index: 1; background: var(--paper); text-align: left;
+  box-shadow: calc(-1 * var(--s4)) 0 0 var(--paper);   /* hides cells scrolling under the scroller's left padding */
   font: var(--fs-small)/1.2 var(--serif); color: var(--ink); letter-spacing: 0; padding-right: var(--s3); min-width: 7.5em;
 }
 .dotmatrix td { padding: 0; }

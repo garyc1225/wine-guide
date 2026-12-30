@@ -1,6 +1,6 @@
 # Gary's Wine Field Guide
 
-A mobile-first, bilingual (English / 繁體中文) field guide to Old World red and white wines: personality compasses, sensory radars with a difference strip, aroma fingerprints, colour vs structure / sweetness, and nine-field profiles. Reds compares 6 regions; Whites compares 14 styles from 7 regions. Burgundy explores the Côte d'Or village by village: a lookup for any Grand Cru or Premier Cru, a hillside cross-section, a north–south village line, a red/white village radar and village profiles. Static files only; works offline after the first visit.
+A mobile-first, bilingual (English / 繁體中文) field guide to Old World red and white wines: personality compasses, sensory radars with a difference strip, aroma fingerprints, colour vs structure / sweetness, and nine-field profiles. Reds compares 9 regions and sub-regions; Whites compares 14 styles from 7 regions. Burgundy goes village by village from Chablis through the Côte d'Or to the Mâconnais: a lookup for any Grand Cru or Premier Cru, a hillside cross-section, a north–south village line, a red/white village radar and village profiles. Static files only; works offline after the first visit.
 
 Scores are illustrative 1–5 heuristics for representative styles, not measurements.
 

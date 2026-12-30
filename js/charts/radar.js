@@ -25,7 +25,7 @@ export function renderRadar(container, data, { i18n, focus, onSelect }) {
   const colourOf = (it, role) => (data.radarRoles ? `var(--c-role-${role})` : `var(--c-${it.group})`);
 
   // Optgroups only when a group holds several items (Whites); Reds stays a flat list.
-  const grouped = data.groups.some((g) => data.items.filter((it) => it.group === g.id).length > 1);
+  const grouped = data.legend !== "flat" && data.groups.some((g) => data.items.filter((it) => it.group === g.id).length > 1);
 
   function select(name, value) {
     const opt = (r) => html("option", { value: r.id, selected: r.id === value, text: r.short });

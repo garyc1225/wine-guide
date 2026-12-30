@@ -21,7 +21,7 @@ export function renderChips(container, data, { i18n, focus }) {
     ] : null,
   ]);
 
-  const grouped = data.groups.some((g) => data.items.filter((it) => it.group === g.id).length > 1);
+  const grouped = data.legend !== "flat" && data.groups.some((g) => data.items.filter((it) => it.group === g.id).length > 1);
 
   // Region heading + its styles. The heading turns all on (if any is off) or all off.
   function groupItem(g, lang) {

@@ -13,18 +13,22 @@ test("ring Venn shows three sets and the shared centre", async ({ page }) => {
   await expect(v.locator(".area[data-area='a']")).toContainText("tar");
 });
 
-test("dot matrix has 12 × 6 cells and one signature per region", async ({ page }) => {
+test("dot matrix has 14 × 9 cells and one signature per region", async ({ page }) => {
   const m = page.locator("#aroma .dotmatrix");
-  await expect(m.locator("tbody tr")).toHaveCount(12);
-  await expect(m.locator("button.cell")).toHaveCount(72);
-  await expect(m.locator("button.cell.is-signature")).toHaveCount(6);
+  await expect(m.locator("tbody tr")).toHaveCount(14);
+  await expect(m.locator("button.cell")).toHaveCount(126);
+  await expect(m.locator("button.cell.is-signature")).toHaveCount(9);
+  await expect(m.locator("thead th abbr")).toHaveText(["BL", "BB", "BU", "NR", "SR", "LB", "RB", "CC", "BN"]);
+  for (const [id, aroma] of [["left-bank", "cedar"], ["right-bank", "plum"], ["chianti", "sour-cherry"], ["brunello", "leather"]]) {
+    await expect(m.locator(`button.cell[data-region='${id}'][data-aroma='${aroma}']`)).toHaveClass(/is-signature/);
+  }
   await expect(m.locator("button.cell[data-region='barolo'][data-aroma='tar']")).toHaveAttribute("data-level", "3");
   await expect(m.locator("button.cell[data-region='burgundy'][data-aroma='tar']")).toHaveAttribute("data-level", "0");
 });
 
 test("focus fades unfocused columns and Venn rings", async ({ page }) => {
   await page.locator("#aroma .chips [data-region='burgundy']").click();
-  await expect(page.locator("#aroma .dotmatrix button.cell.is-faded")).toHaveCount(60);
+  await expect(page.locator("#aroma .dotmatrix button.cell.is-faded")).toHaveCount(112);
   await expect(page.locator("#aroma .ringvenn circle.ring.is-faded-shape")).toHaveCount(2);
 });
 

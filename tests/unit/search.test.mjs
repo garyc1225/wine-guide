@@ -96,3 +96,13 @@ test("default limit is 12 and a long list still reaches the village", () => {
   assert.equal(search(real, "les").length, 12);
   assert.ok(realKeys("chambertin").includes("village:gevrey@gevrey"));
 });
+
+test("round 4: Chablis climats and the Mâconnais are in the lookup", () => {
+  assert.equal(search(real, "les clos")[0].key, "gc:chablis-les-clos:chablis");
+  assert.ok(search(real, "pouilly").some((e) => e.kind === "village" && e.id === "pouilly-fuisse"));
+  assert.deepEqual(realKeys("pouilly"), ["village:pouilly-fuisse@pouilly-fuisse"]);
+  assert.deepEqual(realKeys("夏布利"), ["village:chablis@chablis"]);
+  assert.ok(realKeys("montee de tonnerre").includes("pc:chablis-montee-de-tonnerre@chablis"));
+  assert.deepEqual(realKeys("macon"), ["village:macon-villages@macon-villages"]);
+  assert.deepEqual(realKeys("st veran"), ["village:saint-veran@saint-veran"]);
+});

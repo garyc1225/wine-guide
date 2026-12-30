@@ -24,7 +24,9 @@ test("the switch changes axes and villages, and persists in URL and storage", as
   await page.locator("#compare .side-btn[data-side='whites']").click();
   await expect(title(page)).toHaveText("● Meursault vs ○ Puligny");
   await expect(page).toHaveURL(/side=whites/);
-  await expect(page.locator("#compare select[name='a'] option")).toHaveCount(5);
+  await expect(page.locator("#compare select[name='a'] option")).toHaveCount(9);
+  await expect(page.locator("#compare select[name='a'] option")).toHaveText(["Chablis", "Aloxe-Corton", "Beaune", "Meursault", "Puligny", "Chassagne", "Pouilly-Fuissé", "Saint-Véran", "Mâcon-Villages"]);
+  await expect(page.locator("#compare select[name='a'] optgroup")).toHaveCount(3);
   await expect(page.locator("#compare .radar-plot .axis-lbl").first()).toHaveText("Richness");
   expect(await page.evaluate(() => localStorage.getItem("wfg.side.burgundy"))).toBe("whites");
   expect(await page.evaluate(() => document.activeElement?.getAttribute("data-key"))).toBe("side:whites");
@@ -48,8 +50,13 @@ test("presets per side; chips list only that side's villages", async ({ page }) 
   await expect(page.locator(".focus-bar .names")).toHaveText("Pommard · Volnay");
   await expect(page.locator("#compare .chips [data-region]")).toHaveCount(12);
   await page.locator("#compare .side-btn[data-side='whites']").click();
-  await expect(page.locator("#compare .chips [data-region]")).toHaveCount(5);
-  await expect(page.locator("#compare .presets button")).toHaveText(["Meursault × Puligny", "Puligny × Chassagne"]);
+  await expect(page.locator("#compare .chips [data-region]")).toHaveCount(9);
+  await expect(page.locator("#compare .chips .group-chip")).toHaveText(["Chablis", "Côte de Beaune", "Mâconnais"]);
+  await expect(page.locator("#compare .presets button")).toHaveText(["Meursault × Puligny", "Puligny × Chassagne", "Chablis × Puligny", "Pouilly-Fuissé × Meursault"]);
+  await page.locator("#compare .presets button", { hasText: "Chablis × Puligny" }).click();
+  await expect(title(page)).toHaveText("● Chablis vs ○ Puligny");
+  await page.locator("#compare .presets button", { hasText: "Pouilly-Fuissé × Meursault" }).click();
+  await expect(title(page)).toHaveText("● Pouilly-Fuissé vs ○ Meursault");
 });
 
 test("中文 labels", async ({ page }) => {
@@ -99,4 +106,12 @@ test("Back from a whites URL to a reds URL switches the view", async ({ page }) 
   await page.goBack();
   await expect(page).toHaveURL(/side=reds/);
   await expect(title(page)).toHaveText("● Gevrey vs ○ Chambolle");
+});
+
+test("white-only additions are named as off-chart on the reds side", async ({ page }) => {
+  await page.goto("./#/burgundy?focus=chablis,saint-veran,gevrey,chambolle");
+  await expect(title(page)).toHaveText("● Gevrey vs ○ Chambolle");
+  await expect(page.locator("#compare .side-skip")).toHaveText("Not on this chart: Chablis, Saint-Véran");
+  await page.locator("#compare .side-btn[data-side='whites']").click();
+  await expect(title(page)).toHaveText("● Chablis vs ○ Saint-Véran");
 });

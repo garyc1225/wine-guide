@@ -1,4 +1,5 @@
-// Village profiles, one file per village in data/profiles/burgundy/. Tasks 4–5 add them.
+// Village profiles, one file per village in data/profiles/burgundy/.
+import chablis from "./profiles/burgundy/chablis.js";
 import gevrey from "./profiles/burgundy/gevrey.js";
 import morey from "./profiles/burgundy/morey.js";
 import chambolle from "./profiles/burgundy/chambolle.js";
@@ -13,6 +14,10 @@ import meursault from "./profiles/burgundy/meursault.js";
 import puligny from "./profiles/burgundy/puligny.js";
 import chassagne from "./profiles/burgundy/chassagne.js";
 import santenay from "./profiles/burgundy/santenay.js";
+import pouillyFuisse from "./profiles/burgundy/pouilly-fuisse.js";
+import saintVeran from "./profiles/burgundy/saint-veran.js";
+import maconVillages from "./profiles/burgundy/macon-villages.js";
 
-export const burgundyProfiles = { gevrey, morey, chambolle, vougeot, vosne, nuits, aloxe,
-  beaune, pommard, volnay, meursault, puligny, chassagne, santenay };
+export const burgundyProfiles = { chablis, gevrey, morey, chambolle, vougeot, vosne, nuits, aloxe,
+  beaune, pommard, volnay, meursault, puligny, chassagne, santenay,
+  "pouilly-fuisse": pouillyFuisse, "saint-veran": saintVeran, "macon-villages": maconVillages };

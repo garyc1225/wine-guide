@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { burgundyProfiles as P } from "../../data/burgundy-profiles.js";
 
-// Task 4 writes the first seven; Task 5 sets DONE to all 14.
-const DONE = ["gevrey", "morey", "chambolle", "vougeot", "vosne", "nuits", "aloxe", "beaune", "pommard", "volnay", "meursault", "puligny", "chassagne", "santenay"];
+// All 18 villages (round 4 added Chablis and the three Mâconnais appellations).
+const DONE = ["chablis", "gevrey", "morey", "chambolle", "vougeot", "vosne", "nuits", "aloxe", "beaune", "pommard", "volnay", "meursault", "puligny", "chassagne", "santenay",
+  "pouilly-fuisse", "saint-veran", "macon-villages"];
 const isBi = (v) => v && typeof v.en === "string" && v.en.trim() && typeof v.zh === "string" && v.zh.trim();
 const text = (id) => JSON.stringify(P[id]);
 
@@ -23,8 +24,12 @@ for (const id of DONE) {
   });
 }
 
-// Required facts, spec §3.5.
+// Required facts, round 3 spec §3.5 and round 4 spec §3.4.
 const FACTS = {
+  chablis: [/Kimmeridgian/, /Petit Chablis/, /Les Clos/],
+  "pouilly-fuisse": [/Vergisson/, /22/, /Pouilly-Fumé/],
+  "saint-veran": [/1971/, /value/i],
+  "macon-villages": [/Lugny/, /Viré-Clessé/],
   gevrey: [/Clos de Bèze/, /Chambertin/],
   morey: [/Clos de Tart/, /Lambrays/, /monopole/i],
   chambolle: [/Amoureuses/, /limestone/i],

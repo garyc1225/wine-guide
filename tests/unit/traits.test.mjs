@@ -24,7 +24,10 @@ test("reds trait values (spec §3.2)", () => {
     burgundy: { age: 3, young: 2.7, fresh: 4, elegance: 4.3 },
     "north-rhone": { age: 4, young: 2.3, fresh: 3.5, elegance: 2.5 },
     "south-rhone": { age: 3, young: 4, fresh: 1.5, elegance: 2.3 },
-    bordeaux: { age: 4, young: 2.3, fresh: 3.5, elegance: 2.3 },
+    "left-bank": { age: 4, young: 2.3, fresh: 3.5, elegance: 2.3 },
+    "right-bank": { age: 3.3, young: 3.3, fresh: 2.5, elegance: 2.8 },
+    chianti: { age: 4, young: 2.3, fresh: 4, elegance: 3 },
+    brunello: { age: 4.5, young: 2.3, fresh: 3.5, elegance: 2.3 },
   };
   for (const [id, w] of Object.entries(want)) assert.deepEqual(vals(reds, R[id]), w, id);
   assert.deepEqual(reds.traits.map((t) => t.id), ["age", "young", "fresh", "elegance"]);
@@ -110,8 +113,9 @@ test("food lines", () => {
 });
 
 test("exceptions only for the pair that contains them", () => {
-  assert.equal(exceptionsFor(reds, [R.barolo, R.bordeaux]).length, 0);
+  assert.equal(exceptionsFor(reds, [R.barolo, R["left-bank"]]).length, 0);
   assert.equal(exceptionsFor(reds, [R.barolo, R.burgundy]).length, 1);
+  assert.match(exceptionsFor(reds, [R.chianti, R.brunello])[0].text.en, /Annata/);
   assert.equal(exceptionsFor(whites, [W.sancerre, W.chablis]).length, 1);
   assert.equal(exceptionsFor(whites, [W.chablis, W.gruner]).length, 0);
 });
